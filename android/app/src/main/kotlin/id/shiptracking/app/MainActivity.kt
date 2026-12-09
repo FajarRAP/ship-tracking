@@ -1,4 +1,4 @@
-package com.example.ship_tracking
+package id.shiptracking.app
 
 import io.flutter.embedding.android.FlutterActivity
 
