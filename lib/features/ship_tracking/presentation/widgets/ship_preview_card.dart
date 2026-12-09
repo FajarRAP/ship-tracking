@@ -19,10 +19,12 @@ class ShipPreviewCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final statusColor = ship.isMoving ? AppColors.moving : AppColors.anchored;
-    final statusLabel = ship.isMoving ? 'Berlayar' : 'Berlabuh';
-    final idLabel = ship.imo != null
-        ? 'IMO ${ship.imo}'
-        : (ship.mmsi != null ? 'MMSI ${ship.mmsi}' : 'ID ${ship.identifier}');
+    final statusLabel = Formatters.formatMovementStatus(ship.isMoving);
+    final idLabel = Formatters.formatShipIdentifierLabel(
+      imo: ship.imo,
+      mmsi: ship.mmsi,
+      identifier: ship.identifier,
+    );
 
     return Card(
       elevation: 6,

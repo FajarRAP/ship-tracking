@@ -1,8 +1,8 @@
-import '../../../../core/config/app_config.dart';
-import '../../domain/entities/ship_detail.dart';
-import '../../domain/entities/ship_position.dart';
-import '../dtos/ship_detail_dto.dart';
-import '../dtos/ship_position_dto.dart';
+import 'package:ship_tracking/core/config/app_config.dart';
+import 'package:ship_tracking/features/ship_tracking/data/dtos/ship_detail_dto.dart';
+import 'package:ship_tracking/features/ship_tracking/data/dtos/ship_position_dto.dart';
+import 'package:ship_tracking/features/ship_tracking/domain/entities/ship_detail.dart';
+import 'package:ship_tracking/features/ship_tracking/domain/entities/ship_position.dart';
 
 /// Anti-Corruption Layer (ACL) translating raw API DTOs into clean domain
 /// entities.

@@ -265,12 +265,12 @@ class _HeaderCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final statusColor = detail.isMoving ? AppColors.moving : AppColors.anchored;
-    final statusLabel = detail.isMoving ? 'Berlayar' : 'Berlabuh';
-    final idLabel = detail.imo != null
-        ? 'IMO ${detail.imo}'
-        : (detail.mmsi != null
-            ? 'MMSI ${detail.mmsi}'
-            : 'ID ${detail.identifier}');
+    final statusLabel = Formatters.formatMovementStatus(detail.isMoving);
+    final idLabel = Formatters.formatShipIdentifierLabel(
+      imo: detail.imo,
+      mmsi: detail.mmsi,
+      identifier: detail.identifier,
+    );
 
     return Card(
       clipBehavior: Clip.antiAlias,

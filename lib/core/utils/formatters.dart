@@ -89,4 +89,20 @@ abstract final class Formatters {
     if (dateTime == null) return '-';
     return DateFormat('dd MMM yyyy, HH:mm').format(dateTime.toLocal());
   }
+
+  /// Formats a vessel identifier label (`IMO`, `MMSI`, or `ID`).
+  static String formatShipIdentifierLabel({
+    String? imo,
+    String? mmsi,
+    required String identifier,
+    String separator = ' ',
+  }) {
+    if (imo != null) return 'IMO$separator$imo';
+    if (mmsi != null) return 'MMSI$separator$mmsi';
+    return 'ID$separator$identifier';
+  }
+
+  /// Formats vessel movement status label in Indonesian.
+  static String formatMovementStatus(bool isMoving) =>
+      isMoving ? 'Berlayar' : 'Berlabuh';
 }

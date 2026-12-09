@@ -4,10 +4,10 @@ import 'dart:io';
 
 import 'package:http/http.dart' as http;
 
-import '../../../../core/config/app_config.dart';
-import '../../../../core/errors/app_exception.dart';
-import '../dtos/ship_detail_dto.dart';
-import '../dtos/ship_position_dto.dart';
+import 'package:ship_tracking/core/config/app_config.dart';
+import 'package:ship_tracking/core/errors/app_exception.dart';
+import 'package:ship_tracking/features/ship_tracking/data/dtos/ship_detail_dto.dart';
+import 'package:ship_tracking/features/ship_tracking/data/dtos/ship_position_dto.dart';
 
 /// Remote data source communicating with the Ship Tracking HTTP API.
 class ShipRemoteDataSource {

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:ship_tracking/core/config/map_config.dart';
 import 'package:ship_tracking/core/theme/app_theme.dart';
 import 'package:ship_tracking/core/widgets/state_views.dart';
 import 'package:ship_tracking/features/ship_tracking/domain/entities/ship_position.dart';
@@ -168,9 +169,8 @@ class _ShipMapPageState extends State<ShipMapPage> {
                 ),
                 children: [
                   TileLayer(
-                    urlTemplate:
-                        'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                    userAgentPackageName: 'id.shiptracking.app',
+                    urlTemplate: MapConfig.osmTileUrlTemplate,
+                    userAgentPackageName: MapConfig.userAgentPackageName,
                   ),
                   MarkerLayer(
                     markers: mappableShips
@@ -191,7 +191,7 @@ class _ShipMapPageState extends State<ShipMapPage> {
                   const RichAttributionWidget(
                     alignment: AttributionAlignment.bottomLeft,
                     attributions: [
-                      TextSourceAttribution('OpenStreetMap contributors'),
+                      TextSourceAttribution(MapConfig.osmAttributionText),
                     ],
                   ),
                 ],

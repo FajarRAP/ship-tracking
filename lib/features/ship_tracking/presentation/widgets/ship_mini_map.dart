@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:ship_tracking/core/config/map_config.dart';
 import 'package:ship_tracking/core/theme/app_theme.dart';
 
 /// Non-interactive mini map preview centered on a vessel's position, with an
@@ -43,8 +44,8 @@ class ShipMiniMap extends StatelessWidget {
               ),
               children: [
                 TileLayer(
-                  urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                  userAgentPackageName: 'id.shiptracking.app',
+                  urlTemplate: MapConfig.osmTileUrlTemplate,
+                  userAgentPackageName: MapConfig.userAgentPackageName,
                 ),
                 MarkerLayer(
                   markers: [

@@ -1,8 +1,8 @@
-import '../../domain/entities/ship_detail.dart';
-import '../../domain/entities/ship_position.dart';
-import '../../domain/repositories/ship_repository.dart';
-import '../data_sources/ship_remote_data_source.dart';
-import 'ship_mapper.dart';
+import 'package:ship_tracking/features/ship_tracking/data/data_sources/ship_remote_data_source.dart';
+import 'package:ship_tracking/features/ship_tracking/data/repositories/ship_mapper.dart';
+import 'package:ship_tracking/features/ship_tracking/domain/entities/ship_detail.dart';
+import 'package:ship_tracking/features/ship_tracking/domain/entities/ship_position.dart';
+import 'package:ship_tracking/features/ship_tracking/domain/repositories/ship_repository.dart';
 
 /// [ShipRepository] implementation backed by [ShipRemoteDataSource],
 /// [ShipMapper] (ACL), and an in-memory cache for ship details.

@@ -1,5 +1,5 @@
-import '../entities/ship_detail.dart';
-import '../entities/ship_position.dart';
+import 'package:ship_tracking/features/ship_tracking/domain/entities/ship_detail.dart';
+import 'package:ship_tracking/features/ship_tracking/domain/entities/ship_position.dart';
 
 /// Contract for retrieving ship tracking positions and vessel details.
 abstract class ShipRepository {

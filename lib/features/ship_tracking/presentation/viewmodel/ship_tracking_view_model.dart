@@ -1,8 +1,8 @@
 import 'package:flutter/foundation.dart';
 
-import '../../../../core/errors/app_exception.dart';
-import '../../domain/entities/ship_position.dart';
-import '../../domain/repositories/ship_repository.dart';
+import 'package:ship_tracking/core/errors/app_exception.dart';
+import 'package:ship_tracking/features/ship_tracking/domain/entities/ship_position.dart';
+import 'package:ship_tracking/features/ship_tracking/domain/repositories/ship_repository.dart';
 
 /// Loading lifecycle status for the ship tracking list and map views.
 enum ShipTrackingStatus {
