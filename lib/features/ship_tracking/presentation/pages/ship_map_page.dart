@@ -187,10 +187,12 @@ class _ShipMapPageState extends State<ShipMapPage> {
                 ),
               ),
               Positioned(
+                left: selected != null ? 14 : null,
                 right: 14,
-                bottom: selected != null ? 218 : 20,
+                bottom: 14,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     _MapControlButton(
                       tooltip: 'Muat ulang posisi',
@@ -215,20 +217,17 @@ class _ShipMapPageState extends State<ShipMapPage> {
                       icon: Icons.fit_screen_rounded,
                       onPressed: mappableShips.isEmpty ? null : _fitAllBounds,
                     ),
+                    if (selected != null) ...[
+                      const SizedBox(height: 12),
+                      ShipPreviewCard(
+                        ship: selected,
+                        onViewDetail: () => widget.onOpenDetail(selected),
+                        onClose: () => vm.selectShip(null),
+                      ),
+                    ],
                   ],
                 ),
               ),
-              if (selected != null)
-                Positioned(
-                  left: 14,
-                  right: 14,
-                  bottom: 14,
-                  child: ShipPreviewCard(
-                    ship: selected,
-                    onViewDetail: () => widget.onOpenDetail(selected),
-                    onClose: () => vm.selectShip(null),
-                  ),
-                ),
               if (vm.isLoading && vm.ships.isEmpty)
                 const Positioned.fill(
                   child: ColoredBox(

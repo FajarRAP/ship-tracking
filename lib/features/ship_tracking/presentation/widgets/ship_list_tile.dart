@@ -111,23 +111,22 @@ class ShipListTile extends StatelessWidget {
               const SizedBox(height: 12),
               const Divider(),
               const SizedBox(height: 10),
-              Row(
+              Wrap(
+                spacing: 12,
+                runSpacing: 6,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  Expanded(
-                    child: _InfoChip(
-                      icon: Icons.location_on_outlined,
-                      text: Formatters.formatCoordinates(
-                        ship.latitude,
-                        ship.longitude,
-                      ),
+                  _InfoChip(
+                    icon: Icons.location_on_outlined,
+                    text: Formatters.formatCoordinates(
+                      ship.latitude,
+                      ship.longitude,
                     ),
                   ),
-                  const SizedBox(width: 8),
                   _InfoChip(
                     icon: Icons.speed_rounded,
                     text: Formatters.formatSpeed(ship.speed),
                   ),
-                  const SizedBox(width: 10),
                   _InfoChip(
                     icon: Icons.schedule_rounded,
                     text: Formatters.formatRelativeTime(ship.updatedAt),
