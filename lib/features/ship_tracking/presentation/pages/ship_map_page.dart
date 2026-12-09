@@ -160,6 +160,12 @@ class _ShipMapPageState extends State<ShipMapPage> {
                         )
                         .toList(growable: false),
                   ),
+                  const RichAttributionWidget(
+                    alignment: AttributionAlignment.bottomLeft,
+                    attributions: [
+                      TextSourceAttribution('OpenStreetMap contributors'),
+                    ],
+                  ),
                 ],
               ),
               SafeArea(

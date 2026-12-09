@@ -6,7 +6,7 @@ Aplikasi mobile **Ship Monitoring & Tracking** berbasis Flutter untuk memantau p
 
 ## Fitur Utama
 
-- **Peta Interaktif (`Peta`)**: Menampilkan seluruh posisi kapal berdasarkan koordinat aktual API menggunakan `flutter_map` (CartoDB Voyager / OpenStreetMap), dilengkapi kontrol Zoom In/Out, Fit All Bounds, status badge jumlah kapal, dan *preview card* saat marker diketuk.
+- **Peta Interaktif (`Peta`)**: Menampilkan seluruh posisi kapal berdasarkan koordinat aktual API menggunakan `flutter_map` (OpenStreetMap), dilengkapi kontrol Zoom In/Out, Fit All Bounds, status badge jumlah kapal, dan *preview card* saat marker diketuk.
 - **Daftar Kapal (`Daftar Kapal`)**: Menampilkan seluruh kapal beserta indikator status (`Berlayar` / `Berlabuh`), IMO/MMSI, koordinat, kecepatan, dan waktu pembaruan terakhir, dengan dukungan *pull-to-refresh*.
 - **Pencarian Sinkron**: Pencarian berdasarkan nama kapal, IMO, MMSI, atau ID kapal secara *case-insensitive* dan otomatis tersinkronisasi antara tab Peta dan Daftar Kapal.
 - **Detail Kapal**:
@@ -125,7 +125,7 @@ Isi `.env.json` dengan URL API dan Group Key Anda:
 ```
 
 ### 3. Konfigurasi Maps SDK
-Aplikasi menggunakan `flutter_map` dengan tile **CartoDB Voyager** (`https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png`) sehingga tidak memerlukan API key atau billing tambahan. Pastikan izin `INTERNET` aktif di `android/app/src/main/AndroidManifest.xml` (sudah dikonfigurasi).
+Aplikasi menggunakan `flutter_map` dengan tile **OpenStreetMap** (`https://tile.openstreetmap.org/{z}/{x}/{y}.png`) sehingga tidak memerlukan API key atau billing tambahan. Pastikan izin `INTERNET` aktif di `android/app/src/main/AndroidManifest.xml` (sudah dikonfigurasi).
 
 ### 4. Menjalankan Aplikasi & Pengujian
 

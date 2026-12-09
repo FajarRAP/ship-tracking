@@ -76,6 +76,10 @@ class ShipMiniMap extends StatelessWidget {
                     ),
                   ],
                 ),
+                const SimpleAttributionWidget(
+                  alignment: Alignment.bottomLeft,
+                  source: Text('© OpenStreetMap'),
+                ),
               ],
             ),
             if (onOpenMap != null)
