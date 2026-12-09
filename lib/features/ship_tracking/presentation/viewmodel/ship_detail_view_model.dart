@@ -16,8 +16,8 @@ class ShipDetailViewModel extends ChangeNotifier {
     required this._identifier,
     ShipPosition? initialPosition,
   }) : _detail = initialPosition != null
-            ? ShipDetail.fromPosition(initialPosition)
-            : null;
+           ? ShipDetail.fromPosition(initialPosition)
+           : null;
 
   final ShipRepository _repository;
   final String _identifier;

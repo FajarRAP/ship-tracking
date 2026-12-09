@@ -49,17 +49,19 @@ void main() {
       final client = MockClient((_) async => http.Response('{}', 200));
       final dataSource = ShipRemoteDataSource(
         client: client,
-        config: const AppConfig(baseUrl: 'https://tracking.owa.my.id', groupKey: ''),
+        config: const AppConfig(
+          baseUrl: 'https://tracking.owa.my.id',
+          groupKey: '',
+        ),
       );
 
-      expect(
-        dataSource.fetchShipPositions(),
-        throwsA(isA<ConfigException>()),
-      );
+      expect(dataSource.fetchShipPositions(), throwsA(isA<ConfigException>()));
     });
 
     test('maps HTTP 401/403 to UnauthorizedException', () async {
-      final client = MockClient((_) async => http.Response('Unauthorized', 401));
+      final client = MockClient(
+        (_) async => http.Response('Unauthorized', 401),
+      );
       final dataSource = ShipRemoteDataSource(
         client: client,
         config: validConfig,
@@ -114,8 +116,11 @@ void main() {
       expect(
         dataSource.fetchShipPositions(),
         throwsA(
-          isA<ServerException>()
-              .having((e) => e.message, 'message', 'Group key invalid'),
+          isA<ServerException>().having(
+            (e) => e.message,
+            'message',
+            'Group key invalid',
+          ),
         ),
       );
     });
@@ -146,37 +151,40 @@ void main() {
       );
     });
 
-    test('maps SocketException and TimeoutException to domain exceptions', () async {
-      final networkClient = MockClient(
-        (_) async => throw const SocketException('No internet'),
-      );
-      final networkDs = ShipRemoteDataSource(
-        client: networkClient,
-        config: validConfig,
-      );
-      expect(
-        networkDs.fetchShipPositions(),
-        throwsA(isA<NetworkException>()),
-      );
+    test(
+      'maps SocketException and TimeoutException to domain exceptions',
+      () async {
+        final networkClient = MockClient(
+          (_) async => throw const SocketException('No internet'),
+        );
+        final networkDs = ShipRemoteDataSource(
+          client: networkClient,
+          config: validConfig,
+        );
+        expect(
+          networkDs.fetchShipPositions(),
+          throwsA(isA<NetworkException>()),
+        );
 
-      final timeoutClient = MockClient(
-        (_) async => throw TimeoutException('Timed out'),
-      );
-      final timeoutDs = ShipRemoteDataSource(
-        client: timeoutClient,
-        config: validConfig,
-      );
-      expect(
-        timeoutDs.fetchShipPositions(),
-        throwsA(isA<RequestTimeoutException>()),
-      );
-    });
+        final timeoutClient = MockClient(
+          (_) async => throw TimeoutException('Timed out'),
+        );
+        final timeoutDs = ShipRemoteDataSource(
+          client: timeoutClient,
+          config: validConfig,
+        );
+        expect(
+          timeoutDs.fetchShipPositions(),
+          throwsA(isA<RequestTimeoutException>()),
+        );
+      },
+    );
   });
 
   group('ShipRemoteDataSource.fetchShipDetail', () {
     test('encodes identifier and parses detail fixture', () async {
-      final fixture =
-          File('test/fixtures/get_ship_detail.json').readAsStringSync();
+      final fixture = File('test/fixtures/get_ship_detail.json')
+          .readAsStringSync();
 
       late Uri capturedUri;
       final client = MockClient((request) async {
@@ -212,46 +220,49 @@ void main() {
       );
     });
 
-    test('maps HTTP 403, ClientException, and non-Map data to domain exceptions', () async {
-      final forbiddenDs = ShipRemoteDataSource(
-        client: MockClient((_) async => http.Response('Forbidden', 403)),
-        config: validConfig,
-      );
-      expect(
-        forbiddenDs.fetchShipDetail('1084326'),
-        throwsA(isA<UnauthorizedException>()),
-      );
+    test(
+      'maps HTTP 403, ClientException, and non-Map data to domain exceptions',
+      () async {
+        final forbiddenDs = ShipRemoteDataSource(
+          client: MockClient((_) async => http.Response('Forbidden', 403)),
+          config: validConfig,
+        );
+        expect(
+          forbiddenDs.fetchShipDetail('1084326'),
+          throwsA(isA<UnauthorizedException>()),
+        );
 
-      final clientErrDs = ShipRemoteDataSource(
-        client: MockClient((_) async => throw http.ClientException('Reset')),
-        config: validConfig,
-      );
-      expect(
-        clientErrDs.fetchShipPositions(),
-        throwsA(isA<NetworkException>()),
-      );
+        final clientErrDs = ShipRemoteDataSource(
+          client: MockClient((_) async => throw http.ClientException('Reset')),
+          config: validConfig,
+        );
+        expect(
+          clientErrDs.fetchShipPositions(),
+          throwsA(isA<NetworkException>()),
+        );
 
-      final nullDataDs = ShipRemoteDataSource(
-        client: MockClient(
-          (_) async => http.Response('{"status":true,"data":null}', 200),
-        ),
-        config: validConfig,
-      );
-      expect(
-        nullDataDs.fetchShipPositions(),
-        throwsA(isA<ParsingException>()),
-      );
+        final nullDataDs = ShipRemoteDataSource(
+          client: MockClient(
+            (_) async => http.Response('{"status":true,"data":null}', 200),
+          ),
+          config: validConfig,
+        );
+        expect(
+          nullDataDs.fetchShipPositions(),
+          throwsA(isA<ParsingException>()),
+        );
 
-      final listDataDs = ShipRemoteDataSource(
-        client: MockClient(
-          (_) async => http.Response('{"status":true,"data":[]}', 200),
-        ),
-        config: validConfig,
-      );
-      expect(
-        listDataDs.fetchShipDetail('1084326'),
-        throwsA(isA<ParsingException>()),
-      );
-    });
+        final listDataDs = ShipRemoteDataSource(
+          client: MockClient(
+            (_) async => http.Response('{"status":true,"data":[]}', 200),
+          ),
+          config: validConfig,
+        );
+        expect(
+          listDataDs.fetchShipDetail('1084326'),
+          throwsA(isA<ParsingException>()),
+        );
+      },
+    );
   });
 }

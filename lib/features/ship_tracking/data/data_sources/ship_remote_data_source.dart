@@ -11,10 +11,7 @@ import 'package:ship_tracking/features/ship_tracking/data/dtos/ship_position_dto
 
 /// Remote data source communicating with the Ship Tracking HTTP API.
 class ShipRemoteDataSource {
-  ShipRemoteDataSource({
-    required this._client,
-    required this._config,
-  });
+  ShipRemoteDataSource({required this._client, required this._config});
 
   static const Duration listTimeout = Duration(seconds: 15);
   static const Duration detailTimeout = Duration(seconds: 45);
@@ -31,7 +28,9 @@ class ShipRemoteDataSource {
 
     final items = data['items'];
     if (items is! List) {
-      throw const ParsingException('Field "items" tidak ditemukan atau tidak valid.');
+      throw const ParsingException(
+        'Field "items" tidak ditemukan atau tidak valid.',
+      );
     }
 
     return items
@@ -67,13 +66,15 @@ class ShipRemoteDataSource {
     final uri = Uri.parse('${_config.normalizedBaseUrl}$path');
     final http.Response response;
     try {
-      response = await _client.get(
-        uri,
-        headers: <String, String>{
-          'Accept': '*/*',
-          'X-Group-Key': _config.groupKey,
-        },
-      ).timeout(timeout);
+      response = await _client
+          .get(
+            uri,
+            headers: <String, String>{
+              'Accept': '*/*',
+              'X-Group-Key': _config.groupKey,
+            },
+          )
+          .timeout(timeout);
     } on TimeoutException catch (e) {
       throw RequestTimeoutException(
         'Permintaan ke server melebihi batas waktu (${timeout.inSeconds} detik).',
@@ -85,10 +86,7 @@ class ShipRemoteDataSource {
         e,
       );
     } on http.ClientException catch (e) {
-      throw NetworkException(
-        'Gagal melakukan koneksi ke server.',
-        e,
-      );
+      throw NetworkException('Gagal melakukan koneksi ke server.', e);
     }
 
     _ensureSuccessStatus(response);
@@ -117,7 +115,9 @@ class ShipRemoteDataSource {
 
     final data = decoded['data'];
     if (data is! Map<String, dynamic>) {
-      throw const ParsingException('Field "data" tidak ditemukan atau tidak valid.');
+      throw const ParsingException(
+        'Field "data" tidak ditemukan atau tidak valid.',
+      );
     }
 
     return data;
@@ -133,9 +133,6 @@ class ShipRemoteDataSource {
     if (code == 404) {
       throw const NotFoundException();
     }
-    throw ServerException(
-      'Server mengembalikan status error ($code).',
-      code,
-    );
+    throw ServerException('Server mengembalikan status error ($code).', code);
   }
 }

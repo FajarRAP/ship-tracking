@@ -32,10 +32,12 @@ class ShipMapper {
 
   /// Maps a [ShipDetailDto] into a pure [ShipDetail] domain entity.
   ShipDetail toShipDetail(ShipDetailDto dto) {
-    final shipId = _cleanString(dto.shipId) ?? _cleanString(dto.ship?.shipId) ?? '';
+    final shipId =
+        _cleanString(dto.shipId) ?? _cleanString(dto.ship?.shipId) ?? '';
     final imo = _cleanString(dto.imo) ?? _cleanString(dto.ship?.imo);
     final mmsi = _cleanString(dto.mmsi);
-    final vesselName = _cleanString(dto.vesselName) ??
+    final vesselName =
+        _cleanString(dto.vesselName) ??
         _cleanString(dto.namaKapal) ??
         _cleanString(dto.ship?.namaKapal) ??
         'Kapal Tanpa Nama';
@@ -49,7 +51,8 @@ class ShipMapper {
       identifier: _resolveIdentifier(imo: imo, mmsi: mmsi, shipId: shipId),
       imo: imo,
       mmsi: mmsi,
-      shipCode: _cleanString(dto.kodeKapal) ?? _cleanString(dto.ship?.kodeKapal),
+      shipCode:
+          _cleanString(dto.kodeKapal) ?? _cleanString(dto.ship?.kodeKapal),
       captainName:
           _cleanString(dto.captainName) ?? _cleanString(dto.ship?.captainName),
       isActive: dto.isActive ?? dto.ship?.isActive,
@@ -66,7 +69,8 @@ class ShipMapper {
       course: dto.position?.course,
       reported: _cleanString(dto.position?.reported),
       reportedAt: _cleanString(dto.position?.reportedAt),
-      fetchedAt: _parseDateTime(dto.fetchedAt) ??
+      fetchedAt:
+          _parseDateTime(dto.fetchedAt) ??
           _parseDateTime(dto.updatedAt) ??
           _parseDateTime(dto.ship?.updatedAt),
     );
@@ -86,9 +90,7 @@ class ShipMapper {
   String? _cleanString(String? value) {
     if (value == null) return null;
     final trimmed = value.trim();
-    if (trimmed.isEmpty ||
-        trimmed == '-' ||
-        trimmed.toLowerCase() == 'null') {
+    if (trimmed.isEmpty || trimmed == '-' || trimmed.toLowerCase() == 'null') {
       return null;
     }
     return trimmed;

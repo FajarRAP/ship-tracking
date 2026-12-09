@@ -224,7 +224,8 @@ class _ShipMapPageState extends State<ShipMapPage> {
                           ships.isEmpty) ...[
                         const SizedBox(height: 8),
                         _MapEmptyBanner(
-                          message: 'Tidak ada kapal yang cocok dengan "${vm.searchQuery.trim()}".',
+                          message:
+                              'Tidak ada kapal yang cocok dengan "${vm.searchQuery.trim()}".',
                           actionLabel: 'Reset Pencarian',
                           onAction: vm.clearSearch,
                         ),

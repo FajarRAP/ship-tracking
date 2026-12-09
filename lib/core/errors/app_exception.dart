@@ -12,7 +12,8 @@ sealed class AppException implements Exception {
 /// Thrown when a network connection fails or cannot reach the server.
 final class NetworkException extends AppException {
   const NetworkException([
-    super.message = 'Tidak dapat terhubung ke server. Periksa koneksi internet Anda.',
+    super.message =
+        'Tidak dapat terhubung ke server. Periksa koneksi internet Anda.',
     Object? cause,
   ]) : super(cause: cause);
 }
@@ -44,7 +45,8 @@ final class NotFoundException extends AppException {
 /// Thrown when the server returns an unexpected 5xx or non-2xx status code.
 final class ServerException extends AppException {
   const ServerException([
-    super.message = 'Terjadi gangguan pada server. Silakan coba beberapa saat lagi.',
+    super.message =
+        'Terjadi gangguan pada server. Silakan coba beberapa saat lagi.',
     this.statusCode,
     Object? cause,
   ]) : super(cause: cause);

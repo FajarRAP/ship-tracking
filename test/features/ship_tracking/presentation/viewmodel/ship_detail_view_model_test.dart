@@ -53,110 +53,119 @@ void main() {
     reported: '1 min ago',
   );
 
-  test('initializes optimistic preview and updates with full detail on loadDetail', () async {
-    final repo = _FakeDetailRepository()..detailResult = fullDetail;
-    final vm = ShipDetailViewModel(
-      repository: repo,
-      identifier: '1084326',
-      initialPosition: previewPosition,
-    );
-    addTearDown(vm.dispose);
-
-    expect(vm.hasData, isTrue);
-    expect(vm.detail?.vesselName, 'MV WETAR STRAIT');
-    expect(vm.detail?.course, isNull);
-
-    await vm.loadDetail();
-
-    expect(vm.isLoadingDetail, isFalse);
-    expect(vm.hasError, isFalse);
-    expect(vm.detail, fullDetail);
-    expect(repo.forceRefreshFlags, [false]);
-  });
-
-  test('preserves optimistic preview and exposes errorMessage when fetch fails', () async {
-    final repo = _FakeDetailRepository()
-      ..detailError = const RequestTimeoutException('Timeout detail');
-    final vm = ShipDetailViewModel(
-      repository: repo,
-      identifier: '1084326',
-      initialPosition: previewPosition,
-    );
-    addTearDown(vm.dispose);
-
-    await vm.loadDetail();
-
-    expect(vm.hasData, isTrue);
-    expect(vm.detail?.vesselName, 'MV WETAR STRAIT');
-    expect(vm.hasError, isTrue);
-    expect(vm.errorMessage, 'Timeout detail');
-  });
-
-  test('refresh passes forceRefresh: true and clears previous error on success', () async {
-    final repo = _FakeDetailRepository()
-      ..detailError = const NetworkException('Gagal jaringan');
-    final vm = ShipDetailViewModel(
-      repository: repo,
-      identifier: '1084326',
-    );
-    addTearDown(vm.dispose);
-
-    await vm.loadDetail();
-    expect(vm.hasData, isFalse);
-    expect(vm.hasError, isTrue);
-
-    repo.detailError = null;
-    repo.detailResult = fullDetail;
-
-    await vm.refresh();
-
-    expect(repo.forceRefreshFlags, [false, true]);
-    expect(vm.hasData, isTrue);
-    expect(vm.hasError, isFalse);
-    expect(vm.detail, fullDetail);
-  });
-
-  test('preserves initialPosition coordinates when fetched detail has null coords', () async {
-    final repo = _FakeDetailRepository()
-      ..detailResult = const ShipDetail(
-        shipId: '10',
-        vesselName: 'MV WETAR STRAIT',
+  test(
+    'initializes optimistic preview and updates with full detail on loadDetail',
+    () async {
+      final repo = _FakeDetailRepository()..detailResult = fullDetail;
+      final vm = ShipDetailViewModel(
+        repository: repo,
         identifier: '1084326',
-        imo: '1084326',
-        speed: 0.0,
+        initialPosition: previewPosition,
       );
-    final vm = ShipDetailViewModel(
-      repository: repo,
-      identifier: '1084326',
-      initialPosition: previewPosition,
-    );
-    addTearDown(vm.dispose);
+      addTearDown(vm.dispose);
 
-    await vm.loadDetail();
+      expect(vm.hasData, isTrue);
+      expect(vm.detail?.vesselName, 'MV WETAR STRAIT');
+      expect(vm.detail?.course, isNull);
 
-    expect(vm.detail?.hasValidCoordinates, isTrue);
-    expect(vm.detail?.latitude, -6.0);
-    expect(vm.detail?.longitude, 111.0);
-    expect(vm.detail?.speed, 6.4);
-  });
+      await vm.loadDetail();
 
-  test('guards concurrent loadDetail and handles calls after dispose', () async {
-    final repo = _FakeDetailRepository()..detailResult = fullDetail;
-    final vm = ShipDetailViewModel(
-      repository: repo,
-      identifier: '1084326',
-    );
-    addTearDown(vm.dispose);
+      expect(vm.isLoadingDetail, isFalse);
+      expect(vm.hasError, isFalse);
+      expect(vm.detail, fullDetail);
+      expect(repo.forceRefreshFlags, [false]);
+    },
+  );
 
-    await Future.wait([vm.loadDetail(), vm.loadDetail()]);
-    expect(repo.forceRefreshFlags, [false]);
+  test(
+    'preserves optimistic preview and exposes errorMessage when fetch fails',
+    () async {
+      final repo = _FakeDetailRepository()
+        ..detailError = const RequestTimeoutException('Timeout detail');
+      final vm = ShipDetailViewModel(
+        repository: repo,
+        identifier: '1084326',
+        initialPosition: previewPosition,
+      );
+      addTearDown(vm.dispose);
 
-    final disposedVm = ShipDetailViewModel(
-      repository: repo,
-      identifier: '1084326',
-    );
-    disposedVm.dispose();
-    await disposedVm.loadDetail();
-    await disposedVm.refresh();
-  });
+      await vm.loadDetail();
+
+      expect(vm.hasData, isTrue);
+      expect(vm.detail?.vesselName, 'MV WETAR STRAIT');
+      expect(vm.hasError, isTrue);
+      expect(vm.errorMessage, 'Timeout detail');
+    },
+  );
+
+  test(
+    'refresh passes forceRefresh: true and clears previous error on success',
+    () async {
+      final repo = _FakeDetailRepository()
+        ..detailError = const NetworkException('Gagal jaringan');
+      final vm = ShipDetailViewModel(repository: repo, identifier: '1084326');
+      addTearDown(vm.dispose);
+
+      await vm.loadDetail();
+      expect(vm.hasData, isFalse);
+      expect(vm.hasError, isTrue);
+
+      repo.detailError = null;
+      repo.detailResult = fullDetail;
+
+      await vm.refresh();
+
+      expect(repo.forceRefreshFlags, [false, true]);
+      expect(vm.hasData, isTrue);
+      expect(vm.hasError, isFalse);
+      expect(vm.detail, fullDetail);
+    },
+  );
+
+  test(
+    'preserves initialPosition coordinates when fetched detail has null coords',
+    () async {
+      final repo = _FakeDetailRepository()
+        ..detailResult = const ShipDetail(
+          shipId: '10',
+          vesselName: 'MV WETAR STRAIT',
+          identifier: '1084326',
+          imo: '1084326',
+          speed: 0.0,
+        );
+      final vm = ShipDetailViewModel(
+        repository: repo,
+        identifier: '1084326',
+        initialPosition: previewPosition,
+      );
+      addTearDown(vm.dispose);
+
+      await vm.loadDetail();
+
+      expect(vm.detail?.hasValidCoordinates, isTrue);
+      expect(vm.detail?.latitude, -6.0);
+      expect(vm.detail?.longitude, 111.0);
+      expect(vm.detail?.speed, 6.4);
+    },
+  );
+
+  test(
+    'guards concurrent loadDetail and handles calls after dispose',
+    () async {
+      final repo = _FakeDetailRepository()..detailResult = fullDetail;
+      final vm = ShipDetailViewModel(repository: repo, identifier: '1084326');
+      addTearDown(vm.dispose);
+
+      await Future.wait([vm.loadDetail(), vm.loadDetail()]);
+      expect(repo.forceRefreshFlags, [false]);
+
+      final disposedVm = ShipDetailViewModel(
+        repository: repo,
+        identifier: '1084326',
+      );
+      disposedVm.dispose();
+      await disposedVm.loadDetail();
+      await disposedVm.refresh();
+    },
+  );
 }

@@ -1,9 +1,6 @@
 /// Application configuration loaded from `--dart-define` or `.env.json`.
 class AppConfig {
-  const AppConfig({
-    required this.baseUrl,
-    required this.groupKey,
-  });
+  const AppConfig({required this.baseUrl, required this.groupKey});
 
   /// Creates [AppConfig] from compile-time environment defines.
   factory AppConfig.fromEnvironment() {
@@ -12,10 +9,7 @@ class AppConfig {
       defaultValue: 'https://tracking.owa.my.id',
     );
     const groupKey = String.fromEnvironment('SHIP_API_GROUP_KEY');
-    return const AppConfig(
-      baseUrl: baseUrl,
-      groupKey: groupKey,
-    );
+    return const AppConfig(baseUrl: baseUrl, groupKey: groupKey);
   }
 
   final String baseUrl;

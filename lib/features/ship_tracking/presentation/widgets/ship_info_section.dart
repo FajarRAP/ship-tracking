@@ -3,10 +3,7 @@ import 'package:ship_tracking/core/theme/app_theme.dart';
 
 /// Key-value row item for [ShipInfoSection].
 class ShipInfoItem {
-  const ShipInfoItem({
-    required this.label,
-    required this.value,
-  });
+  const ShipInfoItem({required this.label, required this.value});
 
   final String label;
   final String? value;
@@ -29,10 +26,12 @@ class ShipInfoSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final visibleItems = items.where((item) {
-      final value = item.value?.trim();
-      return value != null && value.isNotEmpty && value != '-';
-    }).toList(growable: false);
+    final visibleItems = items
+        .where((item) {
+          final value = item.value?.trim();
+          return value != null && value.isNotEmpty && value != '-';
+        })
+        .toList(growable: false);
 
     if (visibleItems.isEmpty) {
       return const SizedBox.shrink();
@@ -51,9 +50,9 @@ class ShipInfoSection extends StatelessWidget {
                 Text(
                   title,
                   style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.navy,
-                      ),
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.navy,
+                  ),
                 ),
               ],
             ),

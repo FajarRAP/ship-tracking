@@ -21,56 +21,59 @@ void main() {
   group('ShipMapper (ACL)', () {
     const mapper = ShipMapper(config);
 
-    test('normalizes identifier priority (imo > mmsi > shipId) and cleans strings', () {
-      final fromImo = mapper.toShipPosition(
-        const ShipPositionDto(
-          shipId: '10',
-          vesselName: '  MV WETAR STRAIT ',
-          imo: '1084326',
-          mmsi: null,
-          latitude: -6,
-          longitude: 111,
-          speed: 6.4,
-          updatedAt: '2026-12-09T11:57:36.208914Z',
-        ),
-      );
-      expect(fromImo.identifier, '1084326');
-      expect(fromImo.vesselName, 'MV WETAR STRAIT');
-      expect(fromImo.isMoving, isTrue);
+    test(
+      'normalizes identifier priority (imo > mmsi > shipId) and cleans strings',
+      () {
+        final fromImo = mapper.toShipPosition(
+          const ShipPositionDto(
+            shipId: '10',
+            vesselName: '  MV WETAR STRAIT ',
+            imo: '1084326',
+            mmsi: null,
+            latitude: -6,
+            longitude: 111,
+            speed: 6.4,
+            updatedAt: '2026-12-09T11:57:36.208914Z',
+          ),
+        );
+        expect(fromImo.identifier, '1084326');
+        expect(fromImo.vesselName, 'MV WETAR STRAIT');
+        expect(fromImo.isMoving, isTrue);
 
-      final fromMmsi = mapper.toShipPosition(
-        const ShipPositionDto(
-          shipId: '11',
-          vesselName: '-',
-          imo: '   ',
-          mmsi: '525000111',
-          latitude: null,
-          longitude: null,
-          speed: null,
-        ),
-      );
-      expect(fromMmsi.identifier, '525000111');
-      expect(fromMmsi.vesselName, 'Kapal Tanpa Nama');
-      expect(fromMmsi.imo, isNull);
-      expect(fromMmsi.isMoving, isFalse);
+        final fromMmsi = mapper.toShipPosition(
+          const ShipPositionDto(
+            shipId: '11',
+            vesselName: '-',
+            imo: '   ',
+            mmsi: '525000111',
+            latitude: null,
+            longitude: null,
+            speed: null,
+          ),
+        );
+        expect(fromMmsi.identifier, '525000111');
+        expect(fromMmsi.vesselName, 'Kapal Tanpa Nama');
+        expect(fromMmsi.imo, isNull);
+        expect(fromMmsi.isMoving, isFalse);
 
-      final fromShipId = mapper.toShipPosition(
-        const ShipPositionDto(
-          shipId: '22',
-          vesselName: 'null',
-          imo: 'null',
-          mmsi: '-',
-        ),
-      );
-      expect(fromShipId.identifier, '22');
-      expect(fromShipId.vesselName, 'Kapal Tanpa Nama');
-    });
+        final fromShipId = mapper.toShipPosition(
+          const ShipPositionDto(
+            shipId: '22',
+            vesselName: 'null',
+            imo: 'null',
+            mmsi: '-',
+          ),
+        );
+        expect(fromShipId.identifier, '22');
+        expect(fromShipId.vesselName, 'Kapal Tanpa Nama');
+      },
+    );
 
     test('resolves relative photoUrl against baseUrl and maps nested detail fields', () {
-      final raw =
-          File('test/fixtures/get_ship_detail.json').readAsStringSync();
+      final raw = File('test/fixtures/get_ship_detail.json').readAsStringSync();
       final data =
-          (jsonDecode(raw) as Map<String, dynamic>)['data'] as Map<String, dynamic>;
+          (jsonDecode(raw) as Map<String, dynamic>)['data']
+              as Map<String, dynamic>;
       final dto = ShipDetailDto.fromJson(data);
 
       final entity = mapper.toShipDetail(dto);
@@ -91,45 +94,51 @@ void main() {
   });
 
   group('ShipRepositoryImpl', () {
-    test('caches ship detail and bypasses cache when forceRefresh is true', () async {
-      final listFixture = File('test/fixtures/get_last_ship_positions.json')
-          .readAsStringSync();
-      final detailFixture =
-          File('test/fixtures/get_ship_detail.json').readAsStringSync();
+    test(
+      'caches ship detail and bypasses cache when forceRefresh is true',
+      () async {
+        final listFixture = File('test/fixtures/get_last_ship_positions.json')
+            .readAsStringSync();
+        final detailFixture = File('test/fixtures/get_ship_detail.json')
+            .readAsStringSync();
 
-      var detailCalls = 0;
-      final client = MockClient((request) async {
-        if (request.url.path.endsWith('/last-positions')) {
-          return http.Response(listFixture, 200);
-        }
-        detailCalls++;
-        return http.Response(detailFixture, 200);
-      });
+        var detailCalls = 0;
+        final client = MockClient((request) async {
+          if (request.url.path.endsWith('/last-positions')) {
+            return http.Response(listFixture, 200);
+          }
+          detailCalls++;
+          return http.Response(detailFixture, 200);
+        });
 
-      final repo = ShipRepositoryImpl(
-        remoteDataSource: ShipRemoteDataSource(client: client, config: config),
-        mapper: const ShipMapper(config),
-      );
+        final repo = ShipRepositoryImpl(
+          remoteDataSource: ShipRemoteDataSource(
+            client: client,
+            config: config,
+          ),
+          mapper: const ShipMapper(config),
+        );
 
-      final positions = await repo.getShipPositions();
-      expect(positions, hasLength(4));
+        final positions = await repo.getShipPositions();
+        expect(positions, hasLength(4));
 
-      final first = await repo.getShipDetail('1084326');
-      final second = await repo.getShipDetail(' 1084326 ');
-      expect(detailCalls, 1);
-      expect(second, first);
+        final first = await repo.getShipDetail('1084326');
+        final second = await repo.getShipDetail(' 1084326 ');
+        expect(detailCalls, 1);
+        expect(second, first);
 
-      final refreshed = await repo.getShipDetail(
-        '1084326',
-        forceRefresh: true,
-      );
-      expect(detailCalls, 2);
-      expect(refreshed.vesselName, 'MV WETAR STRAIT');
-    });
+        final refreshed = await repo.getShipDetail(
+          '1084326',
+          forceRefresh: true,
+        );
+        expect(detailCalls, 2);
+        expect(refreshed.vesselName, 'MV WETAR STRAIT');
+      },
+    );
 
     test('does not cache failed getShipDetail responses', () async {
-      final detailFixture =
-          File('test/fixtures/get_ship_detail.json').readAsStringSync();
+      final detailFixture = File('test/fixtures/get_ship_detail.json')
+          .readAsStringSync();
 
       var detailCalls = 0;
       final client = MockClient((_) async {

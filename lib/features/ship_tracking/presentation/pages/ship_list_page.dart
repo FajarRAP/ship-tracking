@@ -119,10 +119,7 @@ class ShipListPage extends StatelessWidget {
         separatorBuilder: (_, _) => const SizedBox(height: 10),
         itemBuilder: (context, index) {
           final ship = filtered[index];
-          return ShipListTile(
-            ship: ship,
-            onTap: () => onOpenDetail(ship),
-          );
+          return ShipListTile(ship: ship, onTap: () => onOpenDetail(ship));
         },
       ),
     );

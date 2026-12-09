@@ -37,8 +37,16 @@ abstract final class Formatters {
     if (latitude == null || longitude == null) {
       return '-';
     }
-    final lat = formatCoordinate(latitude, isLatitude: true, decimals: decimals);
-    final lon = formatCoordinate(longitude, isLatitude: false, decimals: decimals);
+    final lat = formatCoordinate(
+      latitude,
+      isLatitude: true,
+      decimals: decimals,
+    );
+    final lon = formatCoordinate(
+      longitude,
+      isLatitude: false,
+      decimals: decimals,
+    );
     if (lat == '-' || lon == '-') return '-';
     return '$lat, $lon';
   }

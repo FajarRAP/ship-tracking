@@ -80,7 +80,9 @@ class _ShipDetailPageState extends State<ShipDetailPage> {
             actions: [
               IconButton(
                 tooltip: 'Muat ulang detail',
-                onPressed: _viewModel.isLoadingDetail ? null : _viewModel.refresh,
+                onPressed: _viewModel.isLoadingDetail
+                    ? null
+                    : _viewModel.refresh,
                 icon: const Icon(Icons.refresh_rounded),
               ),
             ],
@@ -103,13 +105,12 @@ class _ShipDetailPageState extends State<ShipDetailPage> {
                     padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
                     decoration: const BoxDecoration(
                       color: Colors.white,
-                      border: Border(
-                        top: BorderSide(color: AppColors.border),
-                      ),
+                      border: Border(top: BorderSide(color: AppColors.border)),
                     ),
                     child: FilledButton.icon(
-                      onPressed:
-                          detail.hasValidCoordinates ? _focusOnMap : null,
+                      onPressed: detail.hasValidCoordinates
+                          ? _focusOnMap
+                          : null,
                       icon: const Icon(Icons.my_location_rounded, size: 18),
                       label: const Text('LIHAT POSISI DI PETA'),
                       style: FilledButton.styleFrom(
@@ -217,10 +218,7 @@ class _ShipDetailPageState extends State<ShipDetailPage> {
 }
 
 class _ErrorBanner extends StatelessWidget {
-  const _ErrorBanner({
-    required this.message,
-    this.onRetry,
-  });
+  const _ErrorBanner({required this.message, this.onRetry});
 
   final String message;
   final VoidCallback? onRetry;
@@ -247,10 +245,7 @@ class _ErrorBanner extends StatelessWidget {
               ),
             ),
           ),
-          TextButton(
-            onPressed: onRetry,
-            child: const Text('Coba Lagi'),
-          ),
+          TextButton(onPressed: onRetry, child: const Text('Coba Lagi')),
         ],
       ),
     );
@@ -311,11 +306,10 @@ class _HeaderCard extends StatelessWidget {
                     Expanded(
                       child: Text(
                         detail.vesselName,
-                        style:
-                            Theme.of(context).textTheme.titleLarge?.copyWith(
-                                  fontWeight: FontWeight.w700,
-                                  color: AppColors.navy,
-                                ),
+                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.navy,
+                        ),
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -402,10 +396,7 @@ class _PhotoPlaceholder extends StatelessWidget {
 }
 
 class _TagChip extends StatelessWidget {
-  const _TagChip({
-    required this.icon,
-    required this.label,
-  });
+  const _TagChip({required this.icon, required this.label});
 
   final IconData icon;
   final String label;
@@ -445,7 +436,8 @@ class _LastPositionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final lastUpdated = detail.reportedAt ??
+    final lastUpdated =
+        detail.reportedAt ??
         (detail.fetchedAt != null
             ? Formatters.formatDateTime(detail.fetchedAt)
             : '-');
@@ -467,9 +459,9 @@ class _LastPositionCard extends StatelessWidget {
                 Text(
                   'Posisi Terakhir',
                   style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.navy,
-                      ),
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.navy,
+                  ),
                 ),
               ],
             ),
@@ -545,10 +537,7 @@ class _LastPositionCard extends StatelessWidget {
 }
 
 class _PositionTile extends StatelessWidget {
-  const _PositionTile({
-    required this.label,
-    required this.value,
-  });
+  const _PositionTile({required this.label, required this.value});
 
   final String label;
   final String value;

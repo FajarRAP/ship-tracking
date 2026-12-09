@@ -12,11 +12,7 @@ import 'package:ship_tracking/features/ship_tracking/presentation/viewmodel/ship
 /// Root application widget acting as the composition root for dependency
 /// injection.
 class ShipTrackingApp extends StatefulWidget {
-  const ShipTrackingApp({
-    super.key,
-    this.repository,
-    this.config,
-  });
+  const ShipTrackingApp({super.key, this.repository, this.config});
 
   /// Optional repository override, primarily for widget testing.
   final ShipRepository? repository;
@@ -43,10 +39,7 @@ class _ShipTrackingAppState extends State<ShipTrackingApp> {
       final config = widget.config ?? AppConfig.fromEnvironment();
       final client = http.Client();
       _httpClient = client;
-      final dataSource = ShipRemoteDataSource(
-        client: client,
-        config: config,
-      );
+      final dataSource = ShipRemoteDataSource(client: client, config: config);
       _repository = ShipRepositoryImpl(
         remoteDataSource: dataSource,
         mapper: ShipMapper(config),
@@ -69,10 +62,7 @@ class _ShipTrackingAppState extends State<ShipTrackingApp> {
       title: 'Ship Tracking',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
-      home: ShipHomePage(
-        viewModel: _viewModel,
-        repository: _repository,
-      ),
+      home: ShipHomePage(viewModel: _viewModel, repository: _repository),
     );
   }
 }

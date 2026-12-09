@@ -8,10 +8,7 @@ void main() {
         Formatters.formatCoordinate(2.12345, isLatitude: true),
         '2.1235° N',
       );
-      expect(
-        Formatters.formatCoordinate(-6.5, isLatitude: true),
-        '6.5000° S',
-      );
+      expect(Formatters.formatCoordinate(-6.5, isLatitude: true), '6.5000° S');
       expect(
         Formatters.formatCoordinate(0, isLatitude: true, decimals: 2),
         '0.00° N',
@@ -121,12 +118,15 @@ void main() {
       );
     });
 
-    test('formatDateTime returns dash for null and formatted string otherwise', () {
-      expect(Formatters.formatDateTime(null), '-');
-      expect(
-        Formatters.formatDateTime(DateTime(2026, 12, 9, 14, 5)),
-        '09 Dec 2026, 14:05',
-      );
-    });
+    test(
+      'formatDateTime returns dash for null and formatted string otherwise',
+      () {
+        expect(Formatters.formatDateTime(null), '-');
+        expect(
+          Formatters.formatDateTime(DateTime(2026, 12, 9, 14, 5)),
+          '09 Dec 2026, 14:05',
+        );
+      },
+    );
   });
 }

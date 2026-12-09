@@ -57,10 +57,7 @@ class _ShipSearchBarState extends State<ShipSearchBar> {
       controller: _controller,
       onChanged: widget.onChanged,
       textInputAction: TextInputAction.search,
-      style: const TextStyle(
-        fontSize: 14,
-        color: AppColors.textPrimary,
-      ),
+      style: const TextStyle(fontSize: 14, color: AppColors.textPrimary),
       decoration: InputDecoration(
         hintText: widget.hintText,
         prefixIcon: const Icon(

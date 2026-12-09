@@ -5,11 +5,7 @@ import 'package:ship_tracking/features/ship_tracking/domain/entities/ship_positi
 
 /// List item card displaying summary position and status for a single ship.
 class ShipListTile extends StatelessWidget {
-  const ShipListTile({
-    super.key,
-    required this.ship,
-    required this.onTap,
-  });
+  const ShipListTile({super.key, required this.ship, required this.onTap});
 
   final ShipPosition ship;
   final VoidCallback onTap;
@@ -57,19 +53,17 @@ class ShipListTile extends StatelessWidget {
                           ship.vesselName,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style:
-                              Theme.of(context).textTheme.titleSmall?.copyWith(
-                                    fontWeight: FontWeight.w700,
-                                    color: AppColors.textPrimary,
-                                  ),
+                          style: Theme.of(context).textTheme.titleSmall
+                              ?.copyWith(
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.textPrimary,
+                              ),
                         ),
                         const SizedBox(height: 2),
                         Text(
                           idLabel,
-                          style:
-                              Theme.of(context).textTheme.bodySmall?.copyWith(
-                                    color: AppColors.textSecondary,
-                                  ),
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(color: AppColors.textSecondary),
                         ),
                       ],
                     ),
@@ -143,10 +137,7 @@ class ShipListTile extends StatelessWidget {
 }
 
 class _InfoChip extends StatelessWidget {
-  const _InfoChip({
-    required this.icon,
-    required this.text,
-  });
+  const _InfoChip({required this.icon, required this.text});
 
   final IconData icon;
   final String text;

@@ -53,8 +53,7 @@ void main() {
 
   group('ShipDetailDto', () {
     test('parses live-like nested detail fixture', () {
-      final raw =
-          File('test/fixtures/get_ship_detail.json').readAsStringSync();
+      final raw = File('test/fixtures/get_ship_detail.json').readAsStringSync();
       final json = jsonDecode(raw) as Map<String, dynamic>;
       final data = json['data'] as Map<String, dynamic>;
 

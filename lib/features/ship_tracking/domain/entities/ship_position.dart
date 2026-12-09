@@ -52,14 +52,14 @@ class ShipPosition {
 
   @override
   int get hashCode => Object.hash(
-        shipId,
-        vesselName,
-        identifier,
-        imo,
-        mmsi,
-        latitude,
-        longitude,
-        speed,
-        updatedAt,
-      );
+    shipId,
+    vesselName,
+    identifier,
+    imo,
+    mmsi,
+    latitude,
+    longitude,
+    speed,
+    updatedAt,
+  );
 }

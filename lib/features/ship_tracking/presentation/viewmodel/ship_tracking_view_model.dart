@@ -5,12 +5,7 @@ import 'package:ship_tracking/features/ship_tracking/domain/entities/ship_positi
 import 'package:ship_tracking/features/ship_tracking/domain/repositories/ship_repository.dart';
 
 /// Loading lifecycle status for the ship tracking list and map views.
-enum ShipTrackingStatus {
-  initial,
-  loading,
-  loaded,
-  error,
-}
+enum ShipTrackingStatus { initial, loading, loaded, error }
 
 /// Shared ViewModel coordinating ship positions, search filtering, tab
 /// navigation, and map selection across the Map and List tabs.

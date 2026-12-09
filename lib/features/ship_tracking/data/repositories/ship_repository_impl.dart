@@ -7,10 +7,7 @@ import 'package:ship_tracking/features/ship_tracking/domain/repositories/ship_re
 /// [ShipRepository] implementation backed by [ShipRemoteDataSource],
 /// [ShipMapper] (ACL), and an in-memory cache for ship details.
 class ShipRepositoryImpl implements ShipRepository {
-  ShipRepositoryImpl({
-    required this._remoteDataSource,
-    required this._mapper,
-  });
+  ShipRepositoryImpl({required this._remoteDataSource, required this._mapper});
 
   final ShipRemoteDataSource _remoteDataSource;
   final ShipMapper _mapper;

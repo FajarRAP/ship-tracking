@@ -3,10 +3,7 @@ import 'package:ship_tracking/core/theme/app_theme.dart';
 
 /// Centered loading indicator with an optional status message.
 class LoadingStateView extends StatelessWidget {
-  const LoadingStateView({
-    super.key,
-    this.message = 'Memuat data kapal...',
-  });
+  const LoadingStateView({super.key, this.message = 'Memuat data kapal...'});
 
   final String message;
 
@@ -23,9 +20,8 @@ class LoadingStateView extends StatelessWidget {
             Text(
               message,
               textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(color: AppColors.textSecondary),
             ),
           ],
         ),
@@ -74,17 +70,16 @@ class ErrorStateView extends StatelessWidget {
               title,
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
-                  ),
+                fontWeight: FontWeight.w600,
+                color: AppColors.textPrimary,
+              ),
             ),
             const SizedBox(height: 8),
             Text(
               message,
               textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(color: AppColors.textSecondary),
             ),
             if (onRetry != null) ...[
               const SizedBox(height: 20),
@@ -92,9 +87,7 @@ class ErrorStateView extends StatelessWidget {
                 onPressed: onRetry,
                 icon: const Icon(Icons.refresh_rounded, size: 18),
                 label: Text(retryLabel),
-                style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.ocean,
-                ),
+                style: FilledButton.styleFrom(backgroundColor: AppColors.ocean),
               ),
             ],
           ],
@@ -135,37 +128,29 @@ class EmptyStateView extends StatelessWidget {
                 color: AppColors.ocean.withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
-              child: Icon(
-                icon,
-                size: 36,
-                color: AppColors.ocean,
-              ),
+              child: Icon(icon, size: 36, color: AppColors.ocean),
             ),
             const SizedBox(height: 16),
             Text(
               title,
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
-                  ),
+                fontWeight: FontWeight.w600,
+                color: AppColors.textPrimary,
+              ),
             ),
             if (message != null && message!.isNotEmpty) ...[
               const SizedBox(height: 8),
               Text(
                 message!,
                 textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: AppColors.textSecondary,
-                    ),
+                style: Theme.of(context).textTheme.bodyMedium
+                    ?.copyWith(color: AppColors.textSecondary),
               ),
             ],
             if (onAction != null && actionLabel != null) ...[
               const SizedBox(height: 20),
-              OutlinedButton(
-                onPressed: onAction,
-                child: Text(actionLabel!),
-              ),
+              OutlinedButton(onPressed: onAction, child: Text(actionLabel!)),
             ],
           ],
         ),

@@ -63,16 +63,19 @@ void main() {
     vm.dispose();
   });
 
-  test('loadShips transitions to loaded and populates ships & filteredShips', () async {
-    expect(vm.status, ShipTrackingStatus.initial);
+  test(
+    'loadShips transitions to loaded and populates ships & filteredShips',
+    () async {
+      expect(vm.status, ShipTrackingStatus.initial);
 
-    await vm.loadShips();
+      await vm.loadShips();
 
-    expect(vm.status, ShipTrackingStatus.loaded);
-    expect(vm.ships, [wetar, caraka]);
-    expect(vm.filteredShips, [wetar, caraka]);
-    expect(vm.errorMessage, isNull);
-  });
+      expect(vm.status, ShipTrackingStatus.loaded);
+      expect(vm.ships, [wetar, caraka]);
+      expect(vm.filteredShips, [wetar, caraka]);
+      expect(vm.errorMessage, isNull);
+    },
+  );
 
   test('loadShips sets error state on AppException', () async {
     repo.positionsError = const NetworkException('Koneksi terputus');
@@ -120,32 +123,38 @@ void main() {
     expect(vm.errorMessage, isNull);
   });
 
-  test('focusShipOnMap selects ship, switches to Map tab, and bumps focus version', () async {
-    await vm.loadShips();
-    vm.setActiveTab(ShipTrackingViewModel.listTabIndex);
-    final previousVersion = vm.focusRequestVersion;
+  test(
+    'focusShipOnMap selects ship, switches to Map tab, and bumps focus version',
+    () async {
+      await vm.loadShips();
+      vm.setActiveTab(ShipTrackingViewModel.listTabIndex);
+      final previousVersion = vm.focusRequestVersion;
 
-    vm.focusShipOnMap(caraka);
+      vm.focusShipOnMap(caraka);
 
-    expect(vm.selectedShip, caraka);
-    expect(vm.activeTabIndex, ShipTrackingViewModel.mapTabIndex);
-    expect(vm.focusRequestVersion, previousVersion + 1);
-  });
+      expect(vm.selectedShip, caraka);
+      expect(vm.activeTabIndex, ShipTrackingViewModel.mapTabIndex);
+      expect(vm.focusRequestVersion, previousVersion + 1);
+    },
+  );
 
-  test('guards concurrent loadShips/refreshShips and handles calls after dispose', () async {
-    await Future.wait([vm.loadShips(), vm.loadShips()]);
-    expect(vm.status, ShipTrackingStatus.loaded);
+  test(
+    'guards concurrent loadShips/refreshShips and handles calls after dispose',
+    () async {
+      await Future.wait([vm.loadShips(), vm.loadShips()]);
+      expect(vm.status, ShipTrackingStatus.loaded);
 
-    await Future.wait([vm.refreshShips(), vm.refreshShips()]);
-    expect(vm.isRefreshing, isFalse);
+      await Future.wait([vm.refreshShips(), vm.refreshShips()]);
+      expect(vm.isRefreshing, isFalse);
 
-    final disposedVm = ShipTrackingViewModel(repository: repo);
-    disposedVm.dispose();
+      final disposedVm = ShipTrackingViewModel(repository: repo);
+      disposedVm.dispose();
 
-    await disposedVm.loadShips();
-    await disposedVm.refreshShips();
-    disposedVm.setSearchQuery('test');
-    disposedVm.selectShip(wetar);
-    expect(disposedVm.searchQuery, 'test');
-  });
+      await disposedVm.loadShips();
+      await disposedVm.refreshShips();
+      disposedVm.setSearchQuery('test');
+      disposedVm.selectShip(wetar);
+      expect(disposedVm.searchQuery, 'test');
+    },
+  );
 }
