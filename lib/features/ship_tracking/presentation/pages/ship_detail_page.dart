@@ -143,7 +143,7 @@ class _ShipDetailPageState extends State<ShipDetailPage> {
         if (_viewModel.hasError) ...[
           _ErrorBanner(
             message: _viewModel.errorMessage!,
-            onRetry: _viewModel.isLoadingDetail ? null : _viewModel.loadDetail,
+            onRetry: _viewModel.isLoadingDetail ? null : _viewModel.refresh,
           ),
           const SizedBox(height: 12),
         ],
