@@ -12,8 +12,8 @@ import 'package:ship_tracking/features/ship_tracking/presentation/widgets/ship_m
 /// Detail page displaying full vessel metadata, last known coordinates,
 /// mini map preview, and a CTA to focus the vessel on the Map tab.
 ///
-/// Pops with `true` when the user requests to view the ship's position on the
-/// main map.
+/// Pops with an updated [ShipPosition] when the user requests to view the
+/// ship's position on the main map.
 class ShipDetailPage extends StatefulWidget {
   const ShipDetailPage({
     super.key,
@@ -50,7 +50,21 @@ class _ShipDetailPageState extends State<ShipDetailPage> {
   }
 
   void _focusOnMap() {
-    Navigator.of(context).pop(true);
+    final detail = _viewModel.detail;
+    final result = detail != null
+        ? ShipPosition(
+            shipId: detail.shipId,
+            vesselName: detail.vesselName,
+            identifier: detail.identifier,
+            imo: detail.imo,
+            mmsi: detail.mmsi,
+            latitude: detail.latitude,
+            longitude: detail.longitude,
+            speed: detail.speed,
+            updatedAt: detail.fetchedAt,
+          )
+        : widget.initialPosition;
+    Navigator.of(context).pop(result);
   }
 
   @override

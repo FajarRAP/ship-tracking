@@ -32,10 +32,12 @@ class _ShipMapPageState extends State<ShipMapPage> {
   final MapController _mapController = MapController();
   int _lastFocusRequestVersion = 0;
   bool _hasFittedInitialBounds = false;
+  bool _isMapReady = false;
 
   @override
   void initState() {
     super.initState();
+    _lastFocusRequestVersion = widget.viewModel.focusRequestVersion;
     widget.viewModel.addListener(_handleViewModelChange);
   }
 
@@ -55,11 +57,29 @@ class _ShipMapPageState extends State<ShipMapPage> {
     super.dispose();
   }
 
+  void _handleMapReady() {
+    _isMapReady = true;
+    final vm = widget.viewModel;
+    final selected = vm.selectedShip;
+    if (selected != null && selected.hasValidCoordinates) {
+      _hasFittedInitialBounds = true;
+      _focusOnPoint(LatLng(selected.latitude!, selected.longitude!));
+      return;
+    }
+    if (!_hasFittedInitialBounds &&
+        vm.status == ShipTrackingStatus.loaded &&
+        vm.filteredShips.any((ship) => ship.hasValidCoordinates)) {
+      _hasFittedInitialBounds = true;
+      _fitAllBounds();
+    }
+  }
+
   void _handleViewModelChange() {
     final vm = widget.viewModel;
 
     if (vm.focusRequestVersion != _lastFocusRequestVersion) {
       _lastFocusRequestVersion = vm.focusRequestVersion;
+      _hasFittedInitialBounds = true;
       final selected = vm.selectedShip;
       if (selected != null && selected.hasValidCoordinates) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -81,10 +101,12 @@ class _ShipMapPageState extends State<ShipMapPage> {
   }
 
   void _focusOnPoint(LatLng target, {double zoom = 13.0}) {
+    if (!_isMapReady) return;
     _mapController.move(target, zoom);
   }
 
   void _fitAllBounds() {
+    if (!_isMapReady) return;
     final ships = widget.viewModel.filteredShips
         .where((ship) => ship.hasValidCoordinates)
         .toList(growable: false);
@@ -100,6 +122,10 @@ class _ShipMapPageState extends State<ShipMapPage> {
         .map((ship) => LatLng(ship.latitude!, ship.longitude!))
         .toList(growable: false);
     final bounds = LatLngBounds.fromPoints(points);
+    if (bounds.northEast == bounds.southWest) {
+      _focusOnPoint(bounds.northEast, zoom: 12.0);
+      return;
+    }
     _mapController.fitCamera(
       CameraFit.bounds(
         bounds: bounds,
@@ -110,6 +136,7 @@ class _ShipMapPageState extends State<ShipMapPage> {
   }
 
   void _zoomBy(double delta) {
+    if (!_isMapReady) return;
     final camera = _mapController.camera;
     final nextZoom = (camera.zoom + delta).clamp(2.0, 18.0);
     _mapController.move(camera.center, nextZoom);
@@ -136,6 +163,7 @@ class _ShipMapPageState extends State<ShipMapPage> {
                 options: MapOptions(
                   initialCenter: _defaultCenter,
                   initialZoom: _defaultZoom,
+                  onMapReady: _handleMapReady,
                   onTap: (_, _) => vm.selectShip(null),
                 ),
                 children: [

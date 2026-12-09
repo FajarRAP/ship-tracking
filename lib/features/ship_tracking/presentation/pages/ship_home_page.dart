@@ -68,8 +68,8 @@ class _ShipHomePageState extends State<ShipHomePage> {
   }
 
   Future<void> _openShipDetail(ShipPosition ship) async {
-    final shouldFocusOnMap = await Navigator.of(context).push<bool>(
-      MaterialPageRoute<bool>(
+    final focusedShip = await Navigator.of(context).push<ShipPosition>(
+      MaterialPageRoute<ShipPosition>(
         builder: (_) => ShipDetailPage(
           repository: widget.repository,
           identifier: ship.identifier,
@@ -78,8 +78,8 @@ class _ShipHomePageState extends State<ShipHomePage> {
       ),
     );
 
-    if (shouldFocusOnMap == true && mounted) {
-      widget.viewModel.focusShipOnMap(ship);
+    if (focusedShip != null && mounted) {
+      widget.viewModel.focusShipOnMap(focusedShip);
     }
   }
 
