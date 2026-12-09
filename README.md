@@ -1,17 +1,158 @@
-# ship_tracking
+# Ship Monitoring & Tracking App
 
-A new Flutter project.
+Aplikasi mobile **Ship Monitoring & Tracking** berbasis Flutter untuk memantau posisi kapal secara real-time melalui peta interaktif, daftar kapal yang dapat dicari, serta halaman detail kapal lengkap dengan informasi navigasi.
 
-## Getting Started
+---
 
-This project is a starting point for a Flutter application.
+## Fitur Utama
 
-A few resources to get you started if this is your first Flutter project:
+- **Peta Interaktif (`Peta`)**: Menampilkan seluruh posisi kapal berdasarkan koordinat aktual API menggunakan `flutter_map` (CartoDB Voyager / OpenStreetMap), dilengkapi kontrol Zoom In/Out, Fit All Bounds, status badge jumlah kapal, dan *preview card* saat marker diketuk.
+- **Daftar Kapal (`Daftar Kapal`)**: Menampilkan seluruh kapal beserta indikator status (`Berlayar` / `Berlabuh`), IMO/MMSI, koordinat, kecepatan, dan waktu pembaruan terakhir, dengan dukungan *pull-to-refresh*.
+- **Pencarian Sinkron**: Pencarian berdasarkan nama kapal, IMO, MMSI, atau ID kapal secara *case-insensitive* dan otomatis tersinkronisasi antara tab Peta dan Daftar Kapal.
+- **Detail Kapal**:
+  - *Optimistic preview* dari data posisi awal sehingga halaman tampil instan sambil mengambil detail lengkap di latar belakang.
+  - Grid posisi terakhir (Latitude, Longitude, Kecepatan, Haluan/Course), Mini-Map interaktif, Informasi Kapal & Navigasi, tombol **Refresh** manual, dan CTA **Lihat Posisi di Peta**.
+- **Penanganan State Lengkap**: Loading state, error state terstruktur dengan tombol **Coba Lagi**, serta empty state untuk data kosong maupun hasil pencarian kosong.
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+---
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Arsitektur (Feature-First + Clean Layered MVVM + ACL)
+
+Proyek ini menggunakan struktur **Feature-First** dengan pemisahan layer yang tegas dan **Anti-Corruption Layer (ACL)** untuk mengisolasi inkonsistensi skema API dari domain entity.
+
+```mermaid
+flowchart TD
+    subgraph Presentation["features/ship_tracking/presentation/"]
+        Pages["pages/\nShipHomePage (2 Tabs)\nShipMapPage, ShipListPage, ShipDetailPage"]
+        Widgets["widgets/\nSearchBar, MapMarker, PreviewCard,\nListTile, MiniMap, InfoSection"]
+        VM["viewmodel/\nShipTrackingViewModel\nShipDetailViewModel"]
+    end
+
+    subgraph Domain["features/ship_tracking/domain/"]
+        RepoContract["repositories/\nShipRepository (abstract)"]
+        Entities["entities/\nShipPosition, ShipDetail (pure)"]
+    end
+
+    subgraph Data["features/ship_tracking/data/"]
+        RepoImpl["repositories/\nShipRepositoryImpl + ACL Mapper\n(DTO -> Entity + In-Memory Cache)"]
+        DataSource["data_sources/\nShipRemoteDataSource (HTTP GET, Timeout)"]
+        DTOs["dtos/\nShipPositionDto, ShipDetailDto"]
+    end
+
+    subgraph Core["lib/core/"]
+        Config["config/AppConfig (--dart-define)"]
+        Errors["errors/AppException (sealed)"]
+        UIUtils["theme/, utils/Formatters, widgets/StateViews"]
+    end
+
+    Pages --> Widgets
+    Pages --> VM
+    VM --> RepoContract
+    VM --> Entities
+    RepoImpl -.implements.-> RepoContract
+    RepoImpl --> DataSource
+    RepoImpl --> DTOs
+    RepoImpl --> Entities
+    DataSource --> DTOs
+    DataSource --> Config
+    DataSource --> Errors
+```
+
+### Struktur Direktori
+
+```text
+lib/
+├── core/
+│   ├── config/app_config.dart          # Konfigurasi --dart-define-from-file
+│   ├── errors/app_exception.dart       # Sealed class error terstruktur
+│   ├── theme/app_theme.dart            # Maritime light theme
+│   ├── utils/formatters.dart           # Formatter koordinat, kecepatan, haluan, waktu
+│   └── widgets/state_views.dart        # LoadingStateView, ErrorStateView, EmptyStateView
+├── features/
+│   └── ship_tracking/
+│       ├── domain/                     # Pure entities & ShipRepository contract
+│       ├── data/                       # DTOs, RemoteDataSource, ACL ShipMapper, RepositoryImpl
+│       └── presentation/               # ViewModels (ChangeNotifier), Pages, Widgets
+├── app.dart                            # Composition root (DI wiring)
+└── main.dart
+```
+
+---
+
+## Catatan Integrasi API
+
+1. **Inkonsistensi Schema & Anti-Corruption Layer (ACL)**:
+   - Endpoint daftar kapal (`GET /ship-groups/last-positions`) menggunakan *camelCase* (`shipId`, `vesselName`, `imo`, `speed`, `updatedAt`, `latitude`, `longitude`).
+   - Endpoint detail kapal (`GET /ship-groups/last-positions/{id}`) menggunakan *snake_case* dengan *nested object* (`ship`, `position`) serta field internal seperti `auth_key` dan `groupKey`.
+   - `ShipMapper` menormalkan `imo` / `mmsi` / `shipId` menjadi `identifier`, mengonversi `num` (`int` maupun `double`) ke `double`, menormalkan `photo_url` relatif terhadap `baseUrl`, dan menyaring field sensitif/kosong.
+2. **Latensi Endpoint Detail (~20–22 detik)**:
+   - Timeout HTTP dibedakan: **15 detik** untuk daftar posisi dan **45 detik** untuk detail kapal.
+   - `ShipDetailViewModel` menampilkan data awal (`ShipDetail.fromPosition`) secara instan dengan indikator progres non-blocking, dan `ShipRepositoryImpl` menyediakan *in-memory cache* agar pembukaan ulang kapal yang sama berlangsung instan (tombol Refresh menggunakan `forceRefresh: true`).
+
+---
+
+## Library yang Digunakan
+
+| Package | Kegunaan |
+|---|---|
+| `http` | Klien HTTP untuk komunikasi REST API & pengujian via `MockClient` |
+| `flutter_map` | Rendering peta interaktif berbasis tile OSM / CartoDB Voyager |
+| `latlong2` | Tipe koordinat `LatLng` untuk `flutter_map` |
+| `intl` | Pemformatan tanggal dan waktu lokal |
+
+---
+
+## Instalasi & Konfigurasi
+
+### 1. Prasyarat
+- Flutter SDK (Dart `^3.13.2` / sesuai `pubspec.yaml`)
+- Android SDK / Emulator atau perangkat Android fisik
+
+### 2. Konfigurasi Environment (`.env.json`)
+Salin template `.env.example.json` menjadi `.env.json` di root proyek (file `.env.json` diabaikan oleh `.gitignore` agar API key tidak masuk ke repositori):
+
+```bash
+cp .env.example.json .env.json
+```
+
+Isi `.env.json` dengan URL API dan Group Key Anda:
+
+```json
+{
+  "SHIP_API_BASE_URL": "https://tracking.owa.my.id",
+  "SHIP_API_GROUP_KEY": "your_api_group_key_here"
+}
+```
+
+### 3. Konfigurasi Maps SDK
+Aplikasi menggunakan `flutter_map` dengan tile **CartoDB Voyager** (`https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png`) sehingga tidak memerlukan API key atau billing tambahan. Pastikan izin `INTERNET` aktif di `android/app/src/main/AndroidManifest.xml` (sudah dikonfigurasi).
+
+### 4. Menjalankan Aplikasi & Pengujian
+
+```bash
+# Install dependencies
+flutter pub get
+
+# Jalankan aplikasi dengan konfigurasi .env.json
+flutter run --dart-define-from-file=.env.json
+
+# Jalankan static analysis & unit/widget tests
+flutter analyze
+flutter test
+
+# Build release APK
+flutter build apk --release --dart-define-from-file=.env.json
+```
+
+---
+
+## Screenshot & Video Demo
+
+> **Catatan**: Silakan tambahkan tangkapan layar dan tautan video demo sebelum pengumpulan akhir.
+
+| Peta Kapal | Daftar Kapal | Detail Kapal |
+|---|---|---|
+| _Placeholder Screenshot Peta_ | _Placeholder Screenshot Daftar_ | _Placeholder Screenshot Detail_ |
+
+- **Video Demo**: _Placeholder link video demo_
+- **Release APK**: `build/app/outputs/flutter-apk/app-release.apk`
