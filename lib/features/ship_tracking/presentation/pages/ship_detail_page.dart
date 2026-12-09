@@ -94,7 +94,8 @@ class _ShipDetailPageState extends State<ShipDetailPage> {
                       ),
                     ),
                     child: FilledButton.icon(
-                      onPressed: _focusOnMap,
+                      onPressed:
+                          detail.hasValidCoordinates ? _focusOnMap : null,
                       icon: const Icon(Icons.my_location_rounded, size: 18),
                       label: const Text('LIHAT POSISI DI PETA'),
                       style: FilledButton.styleFrom(
@@ -149,13 +150,15 @@ class _ShipDetailPageState extends State<ShipDetailPage> {
         _HeaderCard(detail: detail),
         const SizedBox(height: 12),
         _LastPositionCard(detail: detail),
-        const SizedBox(height: 12),
-        ShipMiniMap(
-          latitude: detail.latitude,
-          longitude: detail.longitude,
-          isMoving: detail.isMoving,
-          onOpenMap: _focusOnMap,
-        ),
+        if (detail.hasValidCoordinates) ...[
+          const SizedBox(height: 12),
+          ShipMiniMap(
+            latitude: detail.latitude!,
+            longitude: detail.longitude!,
+            isMoving: detail.isMoving,
+            onOpenMap: _focusOnMap,
+          ),
+        ],
         const SizedBox(height: 12),
         ShipInfoSection(
           title: 'Informasi Kapal',

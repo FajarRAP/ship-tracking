@@ -61,10 +61,10 @@ class _ShipMapPageState extends State<ShipMapPage> {
     if (vm.focusRequestVersion != _lastFocusRequestVersion) {
       _lastFocusRequestVersion = vm.focusRequestVersion;
       final selected = vm.selectedShip;
-      if (selected != null) {
+      if (selected != null && selected.hasValidCoordinates) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (!mounted) return;
-          _focusOnPoint(LatLng(selected.latitude, selected.longitude));
+          _focusOnPoint(LatLng(selected.latitude!, selected.longitude!));
         });
       }
       return;
@@ -72,7 +72,7 @@ class _ShipMapPageState extends State<ShipMapPage> {
 
     if (!_hasFittedInitialBounds &&
         vm.status == ShipTrackingStatus.loaded &&
-        vm.filteredShips.isNotEmpty) {
+        vm.filteredShips.any((ship) => ship.hasValidCoordinates)) {
       _hasFittedInitialBounds = true;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _fitAllBounds();
@@ -85,17 +85,19 @@ class _ShipMapPageState extends State<ShipMapPage> {
   }
 
   void _fitAllBounds() {
-    final ships = widget.viewModel.filteredShips;
+    final ships = widget.viewModel.filteredShips
+        .where((ship) => ship.hasValidCoordinates)
+        .toList(growable: false);
     if (ships.isEmpty) return;
 
     if (ships.length == 1) {
       final only = ships.first;
-      _focusOnPoint(LatLng(only.latitude, only.longitude), zoom: 12.0);
+      _focusOnPoint(LatLng(only.latitude!, only.longitude!), zoom: 12.0);
       return;
     }
 
     final points = ships
-        .map((ship) => LatLng(ship.latitude, ship.longitude))
+        .map((ship) => LatLng(ship.latitude!, ship.longitude!))
         .toList(growable: false);
     final bounds = LatLngBounds.fromPoints(points);
     _mapController.fitCamera(
@@ -121,6 +123,9 @@ class _ShipMapPageState extends State<ShipMapPage> {
         builder: (context, _) {
           final vm = widget.viewModel;
           final ships = vm.filteredShips;
+          final mappableShips = ships
+              .where((ship) => ship.hasValidCoordinates)
+              .toList(growable: false);
           final selected = vm.selectedShip;
           final isBusy = vm.isLoading || vm.isRefreshing;
 
@@ -140,10 +145,10 @@ class _ShipMapPageState extends State<ShipMapPage> {
                     userAgentPackageName: 'id.shiptracking.app',
                   ),
                   MarkerLayer(
-                    markers: ships
+                    markers: mappableShips
                         .map(
                           (ship) => Marker(
-                            point: LatLng(ship.latitude, ship.longitude),
+                            point: LatLng(ship.latitude!, ship.longitude!),
                             width: 132,
                             height: 70,
                             child: ShipMapMarker(
@@ -202,7 +207,7 @@ class _ShipMapPageState extends State<ShipMapPage> {
                     _MapControlButton(
                       tooltip: 'Tampilkan semua kapal',
                       icon: Icons.fit_screen_rounded,
-                      onPressed: ships.isEmpty ? null : _fitAllBounds,
+                      onPressed: mappableShips.isEmpty ? null : _fitAllBounds,
                     ),
                   ],
                 ),

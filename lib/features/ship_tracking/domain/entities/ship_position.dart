@@ -6,8 +6,8 @@ class ShipPosition {
     required this.identifier,
     this.imo,
     this.mmsi,
-    required this.latitude,
-    required this.longitude,
+    this.latitude,
+    this.longitude,
     required this.speed,
     this.updatedAt,
   });
@@ -20,10 +20,17 @@ class ShipPosition {
   final String identifier;
   final String? imo;
   final String? mmsi;
-  final double latitude;
-  final double longitude;
+  final double? latitude;
+  final double? longitude;
   final double speed;
   final DateTime? updatedAt;
+
+  /// Returns `true` when both [latitude] and [longitude] are present and finite.
+  bool get hasValidCoordinates =>
+      latitude != null &&
+      longitude != null &&
+      latitude!.isFinite &&
+      longitude!.isFinite;
 
   /// Returns `true` when the vessel has positive speed.
   bool get isMoving => speed > 0;

@@ -45,11 +45,22 @@ class ShipDetailViewModel extends ChangeNotifier {
     _safeNotifyListeners();
 
     try {
+      final previous = _detail;
       final fetched = await _repository.getShipDetail(
         _identifier,
         forceRefresh: forceRefresh,
       );
-      _detail = fetched;
+      if (!fetched.hasValidCoordinates &&
+          previous != null &&
+          previous.hasValidCoordinates) {
+        _detail = fetched.copyWithPosition(
+          latitude: previous.latitude,
+          longitude: previous.longitude,
+          speed: fetched.speed == 0.0 ? previous.speed : fetched.speed,
+        );
+      } else {
+        _detail = fetched;
+      }
       _errorMessage = null;
     } on AppException catch (e) {
       _errorMessage = e.message;
