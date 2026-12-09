@@ -1,0 +1,45 @@
+{
+    "status": true,
+    "message": "Ship group latest positions retrieved successfully",
+    "data": {
+        "groupKey": "REDACTED_TEST_GROUP_KEY",
+        "items": [
+            {
+                "shipId": "10",
+                "vesselName": "MV WETAR STRAIT",
+                "imo": "1084326",
+                "speed": 6.4,
+                "updatedAt": "2026-12-09T11:57:36.208914Z",
+                "latitude": -6,
+                "longitude": 111
+            },
+            {
+                "shipId": "16",
+                "vesselName": "MV BALI STRAIT",
+                "imo": "9751171",
+                "speed": 9.3,
+                "updatedAt": "2026-12-09T11:57:36.215956Z",
+                "latitude": 2,
+                "longitude": 102
+            },
+            {
+                "shipId": "17",
+                "vesselName": "MV VALENTINE STRAIT",
+                "imo": "1143548",
+                "speed": 0,
+                "updatedAt": "2026-12-09T11:57:36.223245Z",
+                "latitude": -3,
+                "longitude": 122
+            },
+            {
+                "shipId": "21",
+                "vesselName": "CARAKA JAYA NIAGA III",
+                "imo": "525012101",
+                "speed": 0,
+                "updatedAt": "2026-12-09T11:57:36.230998Z",
+                "latitude": -7,
+                "longitude": 112
+            }
+        ]
+    }
+}
