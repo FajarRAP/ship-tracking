@@ -34,9 +34,9 @@ flowchart TD
     end
 
     subgraph Data["features/ship_tracking/data/"]
-        RepoImpl["repositories/\nShipRepositoryImpl + ACL Mapper\n(DTO -> Entity + In-Memory Cache)"]
+        RepoImpl["repositories/\nShipRepositoryImpl\n(In-Memory Cache + DTO.toEntity)"]
         DataSource["data_sources/\nShipRemoteDataSource (HTTP GET, Timeout)"]
-        DTOs["dtos/\nShipPositionDto, ShipDetailDto"]
+        DTOs["dtos/\nShipPositionDto, ShipDetailDto\n(toEntity() ACL Mapping)"]
     end
 
     subgraph Core["lib/core/"]
@@ -71,7 +71,7 @@ lib/
 ├── features/
 │   └── ship_tracking/
 │       ├── domain/                     # Pure entities & ShipRepository contract
-│       ├── data/                       # DTOs, RemoteDataSource, ACL ShipMapper, RepositoryImpl
+│       ├── data/                       # DTOs (toEntity), RemoteDataSource, RepositoryImpl
 │       └── presentation/               # ViewModels (ChangeNotifier), Pages, Widgets
 ├── app.dart                            # Composition root (DI wiring)
 └── main.dart
@@ -84,7 +84,7 @@ lib/
 1. **Inkonsistensi Schema & Anti-Corruption Layer (ACL)**:
    - Endpoint daftar kapal (`GET /ship-groups/last-positions`) menggunakan *camelCase* (`shipId`, `vesselName`, `imo`, `speed`, `updatedAt`, `latitude`, `longitude`).
    - Endpoint detail kapal (`GET /ship-groups/last-positions/{id}`) menggunakan *snake_case* dengan *nested object* (`ship`, `position`) serta field internal seperti `auth_key` dan `groupKey`.
-   - `ShipMapper` menormalkan `imo` / `mmsi` / `shipId` menjadi `identifier`, mengonversi `num` (`int` maupun `double`) ke `double`, menormalkan `photo_url` relatif terhadap `baseUrl`, dan menyaring field sensitif/kosong.
+   - Method `toEntity()` pada `ShipPositionDto` dan `ShipDetailDto` (dibantu `dto_mapping_helpers.dart`) menormalkan `imo` / `mmsi` / `shipId` menjadi `identifier`, mengonversi `num` (`int` maupun `double`) ke `double`, menormalkan `photo_url` relatif terhadap `baseUrl`, dan menyaring field sensitif/kosong.
 2. **Latensi Endpoint Detail (~20–22 detik)**:
    - Timeout HTTP dibedakan: **15 detik** untuk daftar posisi dan **45 detik** untuk detail kapal.
    - `ShipDetailViewModel` menampilkan data awal (`ShipDetail.fromPosition`) secara instan dengan indikator progres non-blocking, dan `ShipRepositoryImpl` menyediakan *in-memory cache* agar pembukaan ulang kapal yang sama berlangsung instan (tombol Refresh menggunakan `forceRefresh: true`).
@@ -96,7 +96,7 @@ lib/
 | Package | Kegunaan |
 |---|---|
 | `http` | Klien HTTP untuk komunikasi REST API & pengujian via `MockClient` |
-| `flutter_map` | Rendering peta interaktif berbasis tile OSM / CartoDB Voyager |
+| `flutter_map` | Rendering peta interaktif berbasis tile OpenStreetMap |
 | `latlong2` | Tipe koordinat `LatLng` untuk `flutter_map` |
 | `intl` | Pemformatan tanggal dan waktu lokal |
 
