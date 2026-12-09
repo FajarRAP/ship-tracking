@@ -9,7 +9,6 @@ import 'package:ship_tracking/core/errors/app_exception.dart';
 import 'package:ship_tracking/features/ship_tracking/data/data_sources/ship_remote_data_source.dart';
 import 'package:ship_tracking/features/ship_tracking/data/dtos/ship_detail_dto.dart';
 import 'package:ship_tracking/features/ship_tracking/data/dtos/ship_position_dto.dart';
-import 'package:ship_tracking/features/ship_tracking/data/repositories/ship_mapper.dart';
 import 'package:ship_tracking/features/ship_tracking/data/repositories/ship_repository_impl.dart';
 
 void main() {
@@ -18,52 +17,44 @@ void main() {
     groupKey: 'test-key',
   );
 
-  group('ShipMapper (ACL)', () {
-    const mapper = ShipMapper(config);
-
+  group('DTO toEntity mapping (ACL)', () {
     test(
       'normalizes identifier priority (imo > mmsi > shipId) and cleans strings',
       () {
-        final fromImo = mapper.toShipPosition(
-          const ShipPositionDto(
-            shipId: '10',
-            vesselName: '  MV WETAR STRAIT ',
-            imo: '1084326',
-            mmsi: null,
-            latitude: -6,
-            longitude: 111,
-            speed: 6.4,
-            updatedAt: '2026-12-09T11:57:36.208914Z',
-          ),
-        );
+        final fromImo = const ShipPositionDto(
+          shipId: '10',
+          vesselName: '  MV WETAR STRAIT ',
+          imo: '1084326',
+          mmsi: null,
+          latitude: -6,
+          longitude: 111,
+          speed: 6.4,
+          updatedAt: '2026-12-09T11:57:36.208914Z',
+        ).toEntity();
         expect(fromImo.identifier, '1084326');
         expect(fromImo.vesselName, 'MV WETAR STRAIT');
         expect(fromImo.isMoving, isTrue);
 
-        final fromMmsi = mapper.toShipPosition(
-          const ShipPositionDto(
-            shipId: '11',
-            vesselName: '-',
-            imo: '   ',
-            mmsi: '525000111',
-            latitude: null,
-            longitude: null,
-            speed: null,
-          ),
-        );
+        final fromMmsi = const ShipPositionDto(
+          shipId: '11',
+          vesselName: '-',
+          imo: '   ',
+          mmsi: '525000111',
+          latitude: null,
+          longitude: null,
+          speed: null,
+        ).toEntity();
         expect(fromMmsi.identifier, '525000111');
         expect(fromMmsi.vesselName, 'Kapal Tanpa Nama');
         expect(fromMmsi.imo, isNull);
         expect(fromMmsi.isMoving, isFalse);
 
-        final fromShipId = mapper.toShipPosition(
-          const ShipPositionDto(
-            shipId: '22',
-            vesselName: 'null',
-            imo: 'null',
-            mmsi: '-',
-          ),
-        );
+        final fromShipId = const ShipPositionDto(
+          shipId: '22',
+          vesselName: 'null',
+          imo: 'null',
+          mmsi: '-',
+        ).toEntity();
         expect(fromShipId.identifier, '22');
         expect(fromShipId.vesselName, 'Kapal Tanpa Nama');
       },
@@ -76,7 +67,7 @@ void main() {
               as Map<String, dynamic>;
       final dto = ShipDetailDto.fromJson(data);
 
-      final entity = mapper.toShipDetail(dto);
+      final entity = dto.toEntity(config);
 
       expect(entity.shipId, '10');
       expect(entity.identifier, '1084326');
@@ -116,7 +107,7 @@ void main() {
             client: client,
             config: config,
           ),
-          mapper: const ShipMapper(config),
+          config: config,
         );
 
         final positions = await repo.getShipPositions();
@@ -151,7 +142,7 @@ void main() {
 
       final repo = ShipRepositoryImpl(
         remoteDataSource: ShipRemoteDataSource(client: client, config: config),
-        mapper: const ShipMapper(config),
+        config: config,
       );
 
       await expectLater(

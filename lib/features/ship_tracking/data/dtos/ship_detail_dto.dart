@@ -1,3 +1,7 @@
+import 'package:ship_tracking/core/config/app_config.dart';
+import 'package:ship_tracking/features/ship_tracking/data/dtos/dto_mapping_helpers.dart';
+import 'package:ship_tracking/features/ship_tracking/domain/entities/ship_detail.dart';
+
 /// Raw Data Transfer Object for `data` from `GET /ship-groups/last-positions/{id}`.
 class ShipDetailDto {
   const ShipDetailDto({
@@ -72,6 +76,55 @@ class ShipDetailDto {
   final String? updatedAt;
   final ShipNestedInfoDto? ship;
   final ShipNestedPositionDto? position;
+
+  /// Maps this raw DTO into a pure [ShipDetail] domain entity.
+  ShipDetail toEntity(AppConfig config) {
+    final normalizedShipId =
+        cleanDtoString(shipId) ?? cleanDtoString(ship?.shipId) ?? '';
+    final normalizedImo = cleanDtoString(imo) ?? cleanDtoString(ship?.imo);
+    final normalizedMmsi = cleanDtoString(mmsi);
+    final resolvedVesselName =
+        cleanDtoString(vesselName) ??
+        cleanDtoString(namaKapal) ??
+        cleanDtoString(ship?.namaKapal) ??
+        'Kapal Tanpa Nama';
+
+    final rawPhotoUrl =
+        cleanDtoString(photoUrl) ?? cleanDtoString(ship?.photoUrl);
+
+    return ShipDetail(
+      shipId: normalizedShipId,
+      vesselName: resolvedVesselName,
+      identifier: resolveShipIdentifier(
+        imo: normalizedImo,
+        mmsi: normalizedMmsi,
+        shipId: normalizedShipId,
+      ),
+      imo: normalizedImo,
+      mmsi: normalizedMmsi,
+      shipCode: cleanDtoString(kodeKapal) ?? cleanDtoString(ship?.kodeKapal),
+      captainName:
+          cleanDtoString(captainName) ?? cleanDtoString(ship?.captainName),
+      isActive: isActive ?? ship?.isActive,
+      photoUrl: config.resolveUrl(rawPhotoUrl),
+      callsign: cleanDtoString(callsign),
+      vesselType: cleanDtoString(vesselType),
+      flag: cleanDtoString(flag),
+      status: cleanDtoString(status),
+      destination: cleanDtoString(destination),
+      source: cleanDtoString(source),
+      latitude: position?.latitude,
+      longitude: position?.longitude,
+      speed: position?.speed ?? 0.0,
+      course: position?.course,
+      reported: cleanDtoString(position?.reported),
+      reportedAt: cleanDtoString(position?.reportedAt),
+      fetchedAt:
+          parseDtoDateTime(fetchedAt) ??
+          parseDtoDateTime(updatedAt) ??
+          parseDtoDateTime(ship?.updatedAt),
+    );
+  }
 }
 
 /// Nested `ship` object inside [ShipDetailDto].

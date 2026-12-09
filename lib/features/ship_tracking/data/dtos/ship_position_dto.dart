@@ -1,3 +1,6 @@
+import 'package:ship_tracking/features/ship_tracking/data/dtos/dto_mapping_helpers.dart';
+import 'package:ship_tracking/features/ship_tracking/domain/entities/ship_position.dart';
+
 /// Raw Data Transfer Object for an item from `GET /ship-groups/last-positions`.
 class ShipPositionDto {
   const ShipPositionDto({
@@ -32,6 +35,29 @@ class ShipPositionDto {
   final String? updatedAt;
   final double? latitude;
   final double? longitude;
+
+  /// Maps this raw DTO into a pure [ShipPosition] domain entity.
+  ShipPosition toEntity() {
+    final normalizedShipId = cleanDtoString(shipId) ?? '';
+    final normalizedImo = cleanDtoString(imo);
+    final normalizedMmsi = cleanDtoString(mmsi);
+
+    return ShipPosition(
+      shipId: normalizedShipId,
+      vesselName: cleanDtoString(vesselName) ?? 'Kapal Tanpa Nama',
+      identifier: resolveShipIdentifier(
+        imo: normalizedImo,
+        mmsi: normalizedMmsi,
+        shipId: normalizedShipId,
+      ),
+      imo: normalizedImo,
+      mmsi: normalizedMmsi,
+      latitude: latitude,
+      longitude: longitude,
+      speed: speed ?? 0.0,
+      updatedAt: parseDtoDateTime(updatedAt),
+    );
+  }
 
   static String? _asString(Object? value) => value?.toString();
 

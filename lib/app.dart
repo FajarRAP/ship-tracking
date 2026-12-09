@@ -3,7 +3,6 @@ import 'package:http/http.dart' as http;
 import 'package:ship_tracking/core/config/app_config.dart';
 import 'package:ship_tracking/core/theme/app_theme.dart';
 import 'package:ship_tracking/features/ship_tracking/data/data_sources/ship_remote_data_source.dart';
-import 'package:ship_tracking/features/ship_tracking/data/repositories/ship_mapper.dart';
 import 'package:ship_tracking/features/ship_tracking/data/repositories/ship_repository_impl.dart';
 import 'package:ship_tracking/features/ship_tracking/domain/repositories/ship_repository.dart';
 import 'package:ship_tracking/features/ship_tracking/presentation/pages/ship_home_page.dart';
@@ -42,7 +41,7 @@ class _ShipTrackingAppState extends State<ShipTrackingApp> {
       final dataSource = ShipRemoteDataSource(client: client, config: config);
       _repository = ShipRepositoryImpl(
         remoteDataSource: dataSource,
-        mapper: ShipMapper(config),
+        config: config,
       );
     }
 
