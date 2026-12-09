@@ -54,3 +54,6 @@ windows/
 
 # Environment variables
 .env.json
+
+# Local requirement documents (may contain API keys)
+docs/requirements/
