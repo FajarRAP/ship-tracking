@@ -131,4 +131,21 @@ void main() {
     expect(vm.activeTabIndex, ShipTrackingViewModel.mapTabIndex);
     expect(vm.focusRequestVersion, previousVersion + 1);
   });
+
+  test('guards concurrent loadShips/refreshShips and handles calls after dispose', () async {
+    await Future.wait([vm.loadShips(), vm.loadShips()]);
+    expect(vm.status, ShipTrackingStatus.loaded);
+
+    await Future.wait([vm.refreshShips(), vm.refreshShips()]);
+    expect(vm.isRefreshing, isFalse);
+
+    final disposedVm = ShipTrackingViewModel(repository: repo);
+    disposedVm.dispose();
+
+    await disposedVm.loadShips();
+    await disposedVm.refreshShips();
+    disposedVm.setSearchQuery('test');
+    disposedVm.selectShip(wetar);
+    expect(disposedVm.searchQuery, 'test');
+  });
 }

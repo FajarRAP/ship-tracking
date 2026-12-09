@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:ship_tracking/core/config/app_config.dart';
+import 'package:ship_tracking/core/errors/app_exception.dart';
 import 'package:ship_tracking/features/ship_tracking/data/data_sources/ship_remote_data_source.dart';
 import 'package:ship_tracking/features/ship_tracking/data/dtos/ship_detail_dto.dart';
 import 'package:ship_tracking/features/ship_tracking/data/dtos/ship_position_dto.dart';
@@ -124,6 +125,33 @@ void main() {
       );
       expect(detailCalls, 2);
       expect(refreshed.vesselName, 'MV WETAR STRAIT');
+    });
+
+    test('does not cache failed getShipDetail responses', () async {
+      final detailFixture =
+          File('test/fixtures/get_ship_detail.json').readAsStringSync();
+
+      var detailCalls = 0;
+      final client = MockClient((_) async {
+        detailCalls++;
+        if (detailCalls == 1) {
+          return http.Response('Server Error', 500);
+        }
+        return http.Response(detailFixture, 200);
+      });
+
+      final repo = ShipRepositoryImpl(
+        remoteDataSource: ShipRemoteDataSource(client: client, config: config),
+        mapper: const ShipMapper(config),
+      );
+
+      await expectLater(
+        repo.getShipDetail('1084326'),
+        throwsA(isA<ServerException>()),
+      );
+      final recovered = await repo.getShipDetail('1084326');
+      expect(detailCalls, 2);
+      expect(recovered.vesselName, 'MV WETAR STRAIT');
     });
   });
 }

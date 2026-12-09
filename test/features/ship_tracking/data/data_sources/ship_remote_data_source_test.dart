@@ -211,5 +211,47 @@ void main() {
         throwsA(isA<ParsingException>()),
       );
     });
+
+    test('maps HTTP 403, ClientException, and non-Map data to domain exceptions', () async {
+      final forbiddenDs = ShipRemoteDataSource(
+        client: MockClient((_) async => http.Response('Forbidden', 403)),
+        config: validConfig,
+      );
+      expect(
+        forbiddenDs.fetchShipDetail('1084326'),
+        throwsA(isA<UnauthorizedException>()),
+      );
+
+      final clientErrDs = ShipRemoteDataSource(
+        client: MockClient((_) async => throw http.ClientException('Reset')),
+        config: validConfig,
+      );
+      expect(
+        clientErrDs.fetchShipPositions(),
+        throwsA(isA<NetworkException>()),
+      );
+
+      final nullDataDs = ShipRemoteDataSource(
+        client: MockClient(
+          (_) async => http.Response('{"status":true,"data":null}', 200),
+        ),
+        config: validConfig,
+      );
+      expect(
+        nullDataDs.fetchShipPositions(),
+        throwsA(isA<ParsingException>()),
+      );
+
+      final listDataDs = ShipRemoteDataSource(
+        client: MockClient(
+          (_) async => http.Response('{"status":true,"data":[]}', 200),
+        ),
+        config: validConfig,
+      );
+      expect(
+        listDataDs.fetchShipDetail('1084326'),
+        throwsA(isA<ParsingException>()),
+      );
+    });
   });
 }

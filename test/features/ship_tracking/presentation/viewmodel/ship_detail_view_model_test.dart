@@ -115,4 +115,48 @@ void main() {
     expect(vm.hasError, isFalse);
     expect(vm.detail, fullDetail);
   });
+
+  test('preserves initialPosition coordinates when fetched detail has null coords', () async {
+    final repo = _FakeDetailRepository()
+      ..detailResult = const ShipDetail(
+        shipId: '10',
+        vesselName: 'MV WETAR STRAIT',
+        identifier: '1084326',
+        imo: '1084326',
+        speed: 0.0,
+      );
+    final vm = ShipDetailViewModel(
+      repository: repo,
+      identifier: '1084326',
+      initialPosition: previewPosition,
+    );
+    addTearDown(vm.dispose);
+
+    await vm.loadDetail();
+
+    expect(vm.detail?.hasValidCoordinates, isTrue);
+    expect(vm.detail?.latitude, -6.0);
+    expect(vm.detail?.longitude, 111.0);
+    expect(vm.detail?.speed, 6.4);
+  });
+
+  test('guards concurrent loadDetail and handles calls after dispose', () async {
+    final repo = _FakeDetailRepository()..detailResult = fullDetail;
+    final vm = ShipDetailViewModel(
+      repository: repo,
+      identifier: '1084326',
+    );
+    addTearDown(vm.dispose);
+
+    await Future.wait([vm.loadDetail(), vm.loadDetail()]);
+    expect(repo.forceRefreshFlags, [false]);
+
+    final disposedVm = ShipDetailViewModel(
+      repository: repo,
+      identifier: '1084326',
+    );
+    disposedVm.dispose();
+    await disposedVm.loadDetail();
+    await disposedVm.refresh();
+  });
 }

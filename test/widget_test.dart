@@ -5,10 +5,15 @@ import 'package:ship_tracking/core/errors/app_exception.dart';
 import 'package:ship_tracking/features/ship_tracking/domain/entities/ship_detail.dart';
 import 'package:ship_tracking/features/ship_tracking/domain/entities/ship_position.dart';
 import 'package:ship_tracking/features/ship_tracking/domain/repositories/ship_repository.dart';
+import 'package:ship_tracking/features/ship_tracking/presentation/widgets/ship_map_marker.dart';
+import 'package:ship_tracking/features/ship_tracking/presentation/widgets/ship_preview_card.dart';
 
 class FakeShipRepository implements ShipRepository {
   List<ShipPosition> positions = _defaultShips;
   Object? positionsError;
+  Object? detailError;
+  ShipDetail? detailOverride;
+  final List<bool> detailForceRefreshCalls = <bool>[];
 
   @override
   Future<List<ShipPosition>> getShipPositions() async {
@@ -22,6 +27,10 @@ class FakeShipRepository implements ShipRepository {
     String identifier, {
     bool forceRefresh = false,
   }) async {
+    detailForceRefreshCalls.add(forceRefresh);
+    final error = detailError;
+    if (error != null) throw error;
+    if (detailOverride != null) return detailOverride!;
     final ship = positions.firstWhere(
       (item) => item.identifier == identifier,
       orElse: () => positions.first,
@@ -131,5 +140,112 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('MV WETAR STRAIT'), findsAtLeastNWidgets(1));
+  });
+
+  testWidgets('taps map marker to show preview card and navigates to detail', (
+    WidgetTester tester,
+  ) async {
+    final repo = FakeShipRepository();
+
+    await tester.pumpWidget(ShipTrackingApp(repository: repo));
+    await tester.pumpAndSettle();
+
+    final markers = find.byType(ShipMapMarker);
+    expect(markers, findsAtLeastNWidgets(1));
+    await tester.tap(markers.first);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ShipPreviewCard), findsOneWidget);
+    await tester.tap(find.text('Lihat Detail'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Detail Kapal'), findsOneWidget);
+    expect(find.text('LIHAT POSISI DI PETA'), findsOneWidget);
+  });
+
+  testWidgets('navigates from list item to detail and focuses map on CTA', (
+    WidgetTester tester,
+  ) async {
+    final repo = FakeShipRepository();
+
+    await tester.pumpWidget(ShipTrackingApp(repository: repo));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Daftar Kapal'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('CARAKA JAYA NIAGA III').first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Detail Kapal'), findsOneWidget);
+    await tester.tap(find.text('LIHAT POSISI DI PETA'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ShipPreviewCard), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(ShipPreviewCard),
+        matching: find.text('CARAKA JAYA NIAGA III'),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('detail page shows error banner with retry and hides null fields', (
+    WidgetTester tester,
+  ) async {
+    final repo = FakeShipRepository()
+      ..detailError = const RequestTimeoutException('Timeout detail');
+
+    await tester.pumpWidget(ShipTrackingApp(repository: repo));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Daftar Kapal'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('MV WETAR STRAIT').first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Timeout detail'), findsOneWidget);
+    expect(find.text('Status Operasional'), findsNothing);
+    expect(find.text('Nakhoda'), findsNothing);
+
+    repo.detailError = null;
+    repo.detailOverride = const ShipDetail(
+      shipId: '10',
+      vesselName: 'MV WETAR STRAIT',
+      identifier: '1084326',
+      imo: '1084326',
+      captainName: 'EKO',
+      isActive: true,
+      latitude: -6.0,
+      longitude: 111.0,
+      speed: 6.4,
+    );
+
+    await tester.tap(find.text('Coba Lagi'));
+    await tester.pumpAndSettle();
+
+    expect(repo.detailForceRefreshCalls, [false, true]);
+    expect(find.text('Timeout detail'), findsNothing);
+    await tester.drag(find.byType(ListView), const Offset(0, -400));
+    await tester.pumpAndSettle();
+    expect(find.text('EKO'), findsOneWidget);
+    expect(find.text('Aktif'), findsOneWidget);
+  });
+
+  testWidgets('shows SnackBar when refreshShips fails on loaded state', (
+    WidgetTester tester,
+  ) async {
+    final repo = FakeShipRepository();
+
+    await tester.pumpWidget(ShipTrackingApp(repository: repo));
+    await tester.pumpAndSettle();
+
+    repo.positionsError = const NetworkException('Gagal segarkan posisi');
+    await tester.tap(find.byTooltip('Muat ulang posisi'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Gagal segarkan posisi'), findsOneWidget);
   });
 }
