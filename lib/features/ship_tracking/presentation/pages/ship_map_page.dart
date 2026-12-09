@@ -182,6 +182,25 @@ class _ShipMapPageState extends State<ShipMapPage> {
                       ),
                       const SizedBox(height: 8),
                       _StatusPill(count: ships.length, isBusy: isBusy),
+                      if (!vm.isLoading &&
+                          vm.status == ShipTrackingStatus.loaded &&
+                          vm.ships.isEmpty) ...[
+                        const SizedBox(height: 8),
+                        _MapEmptyBanner(
+                          message: 'Belum ada data kapal yang terpantau.',
+                          actionLabel: 'Muat Ulang',
+                          onAction: isBusy ? null : vm.refreshShips,
+                        ),
+                      ] else if (!vm.isLoading &&
+                          vm.ships.isNotEmpty &&
+                          ships.isEmpty) ...[
+                        const SizedBox(height: 8),
+                        _MapEmptyBanner(
+                          message: 'Tidak ada kapal yang cocok dengan "${vm.searchQuery.trim()}".',
+                          actionLabel: 'Reset Pencarian',
+                          onAction: vm.clearSearch,
+                        ),
+                      ],
                     ],
                   ),
                 ),
@@ -336,6 +355,63 @@ class _MapControlButton extends StatelessWidget {
         tooltip: tooltip,
         onPressed: onPressed,
         icon: Icon(icon, color: AppColors.navy, size: 20),
+      ),
+    );
+  }
+}
+
+class _MapEmptyBanner extends StatelessWidget {
+  const _MapEmptyBanner({
+    required this.message,
+    required this.actionLabel,
+    required this.onAction,
+  });
+
+  final String message;
+  final String actionLabel;
+  final VoidCallback? onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.white.withValues(alpha: 0.96),
+      elevation: 3,
+      shadowColor: AppColors.navy.withValues(alpha: 0.14),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: const BorderSide(color: AppColors.border),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        child: Row(
+          children: [
+            const Icon(
+              Icons.info_outline_rounded,
+              size: 18,
+              color: AppColors.ocean,
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                message,
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: AppColors.textPrimary,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            TextButton(
+              onPressed: onAction,
+              style: TextButton.styleFrom(
+                visualDensity: VisualDensity.compact,
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+              ),
+              child: Text(actionLabel),
+            ),
+          ],
+        ),
       ),
     );
   }
