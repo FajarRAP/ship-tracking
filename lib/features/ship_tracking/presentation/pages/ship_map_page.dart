@@ -136,7 +136,7 @@ class _ShipMapPageState extends State<ShipMapPage> {
                 children: [
                   TileLayer(
                     urlTemplate:
-                        'https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png',
+                        'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                     userAgentPackageName: 'id.shiptracking.app',
                   ),
                   MarkerLayer(
@@ -170,10 +170,7 @@ class _ShipMapPageState extends State<ShipMapPage> {
                         onClear: vm.clearSearch,
                       ),
                       const SizedBox(height: 8),
-                      _StatusPill(
-                        count: ships.length,
-                        isBusy: isBusy,
-                      ),
+                      _StatusPill(count: ships.length, isBusy: isBusy),
                     ],
                   ),
                 ),
@@ -248,10 +245,7 @@ class _ShipMapPageState extends State<ShipMapPage> {
 }
 
 class _StatusPill extends StatelessWidget {
-  const _StatusPill({
-    required this.count,
-    required this.isBusy,
-  });
+  const _StatusPill({required this.count, required this.isBusy});
 
   final int count;
   final bool isBusy;
