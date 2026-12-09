@@ -148,11 +148,11 @@ flutter build apk --release --dart-define-from-file=.env.json
 
 ## Screenshot & Video Demo
 
-> **Catatan**: Silakan tambahkan tangkapan layar dan tautan video demo sebelum pengumpulan akhir.
+> **Catatan**: Silakan tambahkan tautan video demo sebelum pengumpulan akhir.
 
 | Peta Kapal | Daftar Kapal | Detail Kapal |
 |---|---|---|
-| _Placeholder Screenshot Peta_ | _Placeholder Screenshot Daftar_ | _Placeholder Screenshot Detail_ |
+| ![Peta Kapal](docs/screenshots/map.jpg) | ![Daftar Kapal](docs/screenshots/ship_list.jpg) | ![Detail Kapal](docs/screenshots/ship_detail.jpg) |
 
 - **Video Demo**: _Placeholder link video demo_
 - **Release APK**: `build/app/outputs/flutter-apk/app-release.apk`
