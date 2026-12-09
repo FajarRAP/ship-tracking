@@ -10,7 +10,7 @@ class ShipDetail {
     this.mmsi,
     this.shipCode,
     this.captainName,
-    this.isActive = true,
+    this.isActive,
     this.photoUrl,
     this.callsign,
     this.vesselType,
@@ -49,7 +49,7 @@ class ShipDetail {
   final String? mmsi;
   final String? shipCode;
   final String? captainName;
-  final bool isActive;
+  final bool? isActive;
   final String? photoUrl;
   final String? callsign;
   final String? vesselType;

@@ -52,7 +52,7 @@ class ShipMapper {
       shipCode: _cleanString(dto.kodeKapal) ?? _cleanString(dto.ship?.kodeKapal),
       captainName:
           _cleanString(dto.captainName) ?? _cleanString(dto.ship?.captainName),
-      isActive: dto.isActive ?? dto.ship?.isActive ?? true,
+      isActive: dto.isActive ?? dto.ship?.isActive,
       photoUrl: _config.resolveUrl(rawPhotoUrl),
       callsign: _cleanString(dto.callsign),
       vesselType: _cleanString(dto.vesselType),

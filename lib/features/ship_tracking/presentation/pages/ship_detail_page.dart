@@ -173,7 +173,9 @@ class _ShipDetailPageState extends State<ShipDetailPage> {
             ShipInfoItem(label: 'Nakhoda', value: detail.captainName),
             ShipInfoItem(
               label: 'Status Operasional',
-              value: detail.isActive ? 'Aktif' : 'Nonaktif',
+              value: detail.isActive == null
+                  ? null
+                  : (detail.isActive! ? 'Aktif' : 'Nonaktif'),
             ),
           ],
         ),
@@ -267,6 +269,19 @@ class _HeaderCard extends StatelessWidget {
               height: 170,
               width: double.infinity,
               fit: BoxFit.cover,
+              loadingBuilder: (context, child, loadingProgress) {
+                if (loadingProgress == null) return child;
+                return const SizedBox(
+                  height: 170,
+                  width: double.infinity,
+                  child: ColoredBox(
+                    color: AppColors.surface,
+                    child: Center(
+                      child: CircularProgressIndicator(strokeWidth: 2.5),
+                    ),
+                  ),
+                );
+              },
               errorBuilder: (_, _, _) => const _PhotoPlaceholder(),
             )
           else
