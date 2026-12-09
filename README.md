@@ -105,7 +105,7 @@ lib/
 ## Instalasi & Konfigurasi
 
 ### 1. Prasyarat
-- Flutter SDK (Dart `^3.13.2` / sesuai `pubspec.yaml`)
+- Flutter SDK `>= 3.47.2` (Dart `^3.13.2` sesuai `pubspec.yaml`, menggunakan sintaks *private named parameters*)
 - Android SDK / Emulator atau perangkat Android fisik
 
 ### 2. Konfigurasi Environment (`.env.json`)

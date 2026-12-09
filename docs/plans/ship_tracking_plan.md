@@ -33,7 +33,7 @@ Hasil inspeksi langsung terhadap kedua endpoint API (`https://tracking.owa.my.id
 | **Struktur Folder** | **Feature-First** (`core/` + `features/ship_tracking/` dengan `domain`, `data`, `presentation`) | Final |
 | **Arsitektur** | Clean Layered MVVM + Anti-Corruption Layer (ACL) + Constructor DI (tanpa UseCase boilerplate) | Final |
 | **State Management** | Bawaan Flutter: `ChangeNotifier` + `ListenableBuilder` | Final |
-| **Maps SDK** | `flutter_map` + `latlong2` (tile CartoDB Voyager / OSM, tanpa API key/billing) | Final |
+| **Maps SDK** | `flutter_map` + `latlong2` (tile OpenStreetMap, tanpa API key/billing) | Final |
 | **HTTP & Formatting** | `http` (mudah diuji via `MockClient`) + `intl` | Final |
 | **API Key Security** | `--dart-define-from-file=.env.json` (`.env.json` di `.gitignore`, `.env.example.json` di-commit) | Final |
 | **Layout Utama (Screen 1)** | **Opsi 2B — 2 Tab (`NavigationBar`)**: Tab **Peta** & Tab **Daftar Kapal** berbagi 1 `ShipTrackingViewModel` | Final |
@@ -162,73 +162,73 @@ test/
 ## 4. Breakdown Task per Fase
 
 ### Fase 1 — Foundation, Config & Platform Setup
-- [ ] Update `pubspec.yaml`: tambahkan `http`, `flutter_map`, `latlong2`, `intl`.
-- [ ] Update `.gitignore`: tambahkan `.env.json`.
-- [ ] Buat `.env.example.json` berisi template `SHIP_API_BASE_URL` dan `SHIP_API_GROUP_KEY`.
-- [ ] Update `android/app/build.gradle.kts`: ubah `applicationId` menjadi `"id.shiptracking.app"`.
-- [ ] Update `android/app/src/main/AndroidManifest.xml`: tambahkan `<uses-permission android:name="android.permission.INTERNET" />` (wajib untuk release APK) dan ubah `android:label` menjadi `Ship Tracking`.
-- [ ] Implementasi `lib/core/` (`app_config.dart`, `app_exception.dart`, `app_theme.dart`, `formatters.dart`, `state_views.dart`).
+- [x] Update `pubspec.yaml`: tambahkan `http`, `flutter_map`, `latlong2`, `intl`.
+- [x] Update `.gitignore`: tambahkan `.env.json`.
+- [x] Buat `.env.example.json` berisi template `SHIP_API_BASE_URL` dan `SHIP_API_GROUP_KEY`.
+- [x] Update `android/app/build.gradle.kts`: ubah `applicationId` menjadi `"id.shiptracking.app"`.
+- [x] Update `android/app/src/main/AndroidManifest.xml`: tambahkan `<uses-permission android:name="android.permission.INTERNET" />` (wajib untuk release APK) dan ubah `android:label` menjadi `Ship Tracking`.
+- [x] Implementasi `lib/core/` (`app_config.dart`, `app_exception.dart`, `app_theme.dart`, `formatters.dart`, `state_views.dart`).
 
 ### Fase 2 — Domain & Data Layer (`features/ship_tracking/`)
-- [ ] **Domain (`domain/`)**:
+- [x] **Domain (`domain/`)**:
   - `entities/ship_position.dart`: pure immutable entity (`shipId`, `vesselName`, `identifier`, `imo`, `mmsi`, `latitude`, `longitude`, `speed`, `updatedAt`, getter `isMoving`, `==`/`hashCode`).
   - `entities/ship_detail.dart`: pure immutable entity (`shipId`, `vesselName`, `identifier`, `imo`, `mmsi`, `shipCode`, `captainName`, `isActive`, `photoUrl`, `callsign`, `vesselType`, `flag`, `status`, `destination`, `source`, `latitude`, `longitude`, `speed`, `course`, `reported`, `reportedAt`, `fetchedAt`, factory `ShipDetail.fromPosition()`).
   - `repositories/ship_repository.dart`: abstract `ShipRepository` (`getShipPositions()`, `getShipDetail(String identifier, {bool forceRefresh = false})`).
-- [ ] **Data (`data/`)**:
+- [x] **Data (`data/`)**:
   - `dtos/ship_position_dto.dart` & `dtos/ship_detail_dto.dart`: raw JSON parsing dengan defensive `num -> double` & null safety.
   - `data_sources/ship_remote_data_source.dart`: HTTP GET dengan injected `http.Client`, header `Accept: */*` & `X-Group-Key`, timeout 15s (list) & 45s (detail), validasi status code & JSON envelope, mapping error ke `AppException`.
   - `repositories/ship_mapper.dart`: **Anti-Corruption Layer** yang menerjemahkan DTO ke Domain Entity (menormalkan `imo`/`mmsi` → `identifier`, resolve relative `photo_url`, membersihkan string kosong/`"-"`, fallback aman tanpa membocorkan field internal seperti `auth_key`/`groupKey`).
   - `repositories/ship_repository_impl.dart`: implementasi `ShipRepository`, menjalankan ACL mapper, dan menyimpan in-memory cache `Map<String, ShipDetail>` dengan dukungan `forceRefresh`.
 
 ### Fase 3 — Presentation: ViewModels
-- [ ] `ShipTrackingViewModel` (`ChangeNotifier`):
+- [x] `ShipTrackingViewModel` (`ChangeNotifier`):
   - State: `status` (`initial`, `loading`, `loaded`, `error`), `ships`, `filteredShips`, `searchQuery`, `selectedShip`, `activeTabIndex` (`0`: Daftar Kapal atau Peta, konsisten dengan alur navigasi), `isRefreshing`, `errorMessage`.
   - Filtering case-insensitive berdasarkan `vesselName`, `imo`, `mmsi`, `identifier`, atau `shipId` — hasil filter otomatis sinkron di Tab Daftar Kapal dan Tab Peta.
   - Method `focusShipOnMap(ShipPosition ship)`: memilih kapal, pindah otomatis ke Tab Peta, dan memicu focus kamera (dipakai saat user menekan **"Lihat Posisi di Peta"** dari halaman Detail).
   - Manual refresh via `refreshShips()` (tanpa polling timer).
-- [ ] `ShipDetailViewModel` (`ChangeNotifier`):
+- [x] `ShipDetailViewModel` (`ChangeNotifier`):
   - Inisialisasi instan dengan `ShipDetail.fromPosition(initialPosition)` jika tersedia.
   - Memanggil `repository.getShipDetail(identifier)` sambil mengekspos `isLoadingDetail`.
   - Jika error saat preview ada → data preview tetap tampil + banner/action retry; jika error tanpa preview → `ErrorStateView` penuh + tombol Coba Lagi.
   - Manual refresh via `refresh()` (`forceRefresh: true`).
 
 ### Fase 4 — Presentation: Pages, Widgets & Wiring
-- [ ] `ShipHomePage`:
+- [x] `ShipHomePage`:
   - `Scaffold` dengan `NavigationBar` 2 tab (**Peta** & **Daftar Kapal**) dan `IndexedStack` agar posisi kamera peta & scroll list tetap terjaga saat berpindah tab.
-- [ ] `ShipListPage` (Tab Daftar Kapal):
+- [x] `ShipListPage` (Tab Daftar Kapal):
   - AppBar + tombol Refresh manual + `ShipSearchBar` (`Cari nama kapal atau IMO/MMSI...`).
   - `RefreshIndicator` (pull-to-refresh) membungkus `ListView` `ShipListTile` (nama kapal, status dot, IMO/MMSI, koordinat, kecepatan, waktu update).
   - Menangani loading state, error state (+ Retry), empty data state, dan empty search state (+ Reset Pencarian).
   - Tap item → buka `ShipDetailPage`.
-- [ ] `ShipMapPage` (Tab Peta):
-  - `FlutterMap` (tile CartoDB Voyager) + `ShipSearchBar` overlay + status pill (`● N Kapal Terpantau | AIS Live`).
+- [x] `ShipMapPage` (Tab Peta):
+  - `FlutterMap` (tile OpenStreetMap) + `ShipSearchBar` overlay + status pill (`● N Kapal Terpantau | AIS Live`).
   - Tombol kontrol mengambang: Refresh manual, Zoom In (`+`), Zoom Out (`-`), Fit All Bounds (`CameraFit.bounds`).
   - `ShipMapMarker` menggunakan koordinat aktual API, mendukung tap untuk highlight & menampilkan `ShipPreviewCard` (Nama kapal, IMO/MMSI, Lat/Lon, Kecepatan, tombol **Lihat Detail**).
   - Merespons `focusShipOnMap` dari halaman Detail untuk mengarahkan & zoom kamera ke posisi kapal yang dipilih.
-- [ ] `ShipDetailPage`:
+- [x] `ShipDetailPage`:
   - AppBar dengan Back, judul `"Detail Kapal"`, tombol Refresh manual, dan progress indicator tipis selama Endpoint B sedang fetch.
   - Header Card (foto kapal jika ada / fallback ikon kapal, nama, IMO/MMSI, badge status `Berlayar`/`Berlabuh`, kode kapal).
   - Card **Posisi Terakhir** (grid 2×2: Latitude, Longitude, Kecepatan, Haluan/Course + Pembaruan).
   - `ShipMiniMap` terpusat pada koordinat kapal + tombol `Lihat di Peta`.
   - `ShipInfoSection` untuk **Informasi Kapal** dan **Informasi Navigasi** (field opsional hanya ditampilkan bila tersedia).
   - Bottom CTA **"LIHAT POSISI DI PETA"** → `Navigator.pop` dengan hasil fokus ke kapal → otomatis berpindah ke Tab Peta dan menyorot kapal tersebut.
-- [ ] Wiring DI di `lib/app.dart` dan `lib/main.dart`.
+- [x] Wiring DI di `lib/app.dart` dan `lib/main.dart`.
 
 ### Fase 5 — Testing, Release Build & Documentation
-- [ ] Unit tests: `formatters_test.dart`, `ship_dtos_test.dart`, `ship_remote_data_source_test.dart` (`MockClient`), `ship_repository_impl_test.dart` (ACL mapping + cache + `forceRefresh`), `ship_tracking_view_model_test.dart`, `ship_detail_view_model_test.dart`.
-- [ ] Widget test (`test/widget_test.dart`): alur Tab Daftar Kapal & Peta, pencarian, empty state, error + retry dengan `FakeShipRepository`.
-- [ ] Verifikasi `flutter analyze`, `flutter test`, dan `flutter build apk --release --dart-define-from-file=.env.json`.
-- [ ] Update `README.md` lengkap sesuai Deliverables #3, #4, #7 (instalasi, konfigurasi `.env.json` & Maps SDK, diagram & penjelasan arsitektur Feature-First + ACL, daftar library, catatan API, placeholder Screenshot & Video Demo).
+- [x] Unit tests: `formatters_test.dart`, `ship_dtos_test.dart`, `ship_remote_data_source_test.dart` (`MockClient`), `ship_repository_impl_test.dart` (ACL mapping + cache + `forceRefresh`), `ship_tracking_view_model_test.dart`, `ship_detail_view_model_test.dart`.
+- [x] Widget test (`test/widget_test.dart`): alur Tab Daftar Kapal & Peta, pencarian, empty state, error + retry dengan `FakeShipRepository`.
+- [x] Verifikasi `flutter analyze`, `flutter test`, dan `flutter build apk --release --dart-define-from-file=.env.json`.
+- [x] Update `README.md` lengkap sesuai Deliverables #3, #4, #7 (instalasi, konfigurasi `.env.json` & Maps SDK, diagram & penjelasan arsitektur Feature-First + ACL, daftar library, catatan API, placeholder Screenshot & Video Demo).
 
 ---
 
 ## 5. Verification Checklist (Acceptance Criteria PDF)
 
-- [ ] **AC #1 & #2**: Berhasil mengambil & menampilkan daftar kapal dari API.
-- [ ] **AC #3 & #4**: Peta menampilkan seluruh marker sesuai koordinat lat/lon API + zoom in/out, drag, dan auto-fit bounds.
-- [ ] **AC #5 & #6**: Bisa memilih kapal dari daftar maupun dari marker peta.
-- [ ] **AC #7**: Menampilkan detail kapal berdasarkan identifier/IMO dari Endpoint B.
-- [ ] **AC #8**: Loading state, error state (+ retry), dan empty state tertangani rapi.
-- [ ] **AC #9**: Search berdasarkan nama kapal atau IMO/MMSI bekerja sinkron di daftar & peta.
-- [ ] **AC #10**: Pull-to-refresh di daftar & tombol refresh manual di peta/detail mengambil data terbaru.
-- [ ] **AC #11 & #12**: UI/UX rapi & responsif, struktur kode Feature-First terorganisasi bersih.
+- [x] **AC #1 & #2**: Berhasil mengambil & menampilkan daftar kapal dari API.
+- [x] **AC #3 & #4**: Peta menampilkan seluruh marker sesuai koordinat lat/lon API + zoom in/out, drag, dan auto-fit bounds.
+- [x] **AC #5 & #6**: Bisa memilih kapal dari daftar maupun dari marker peta.
+- [x] **AC #7**: Menampilkan detail kapal berdasarkan identifier/IMO dari Endpoint B.
+- [x] **AC #8**: Loading state, error state (+ retry), dan empty state tertangani rapi.
+- [x] **AC #9**: Search berdasarkan nama kapal atau IMO/MMSI bekerja sinkron di daftar & peta.
+- [x] **AC #10**: Pull-to-refresh di daftar & tombol refresh manual di peta/detail mengambil data terbaru.
+- [x] **AC #11 & #12**: UI/UX rapi & responsif, struktur kode Feature-First terorganisasi bersih.
