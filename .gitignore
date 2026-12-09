@@ -51,3 +51,6 @@ linux/
 macos/
 web/
 windows/
+
+# Environment variables
+.env.json
