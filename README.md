@@ -63,7 +63,9 @@ flowchart TD
 ```text
 lib/
 ├── core/
-│   ├── config/app_config.dart          # Konfigurasi --dart-define-from-file
+│   ├── config/
+│   │   ├── app_config.dart             # Konfigurasi --dart-define-from-file
+│   │   └── map_config.dart             # Konfigurasi tile & atribusi OpenStreetMap
 │   ├── errors/app_exception.dart       # Sealed class error terstruktur
 │   ├── theme/app_theme.dart            # Maritime light theme
 │   ├── utils/formatters.dart           # Formatter koordinat, kecepatan, haluan, waktu
@@ -103,6 +105,7 @@ Tab **Peta** dan **Daftar Kapal** sengaja berbagi satu `ShipTrackingViewModel` s
 | `flutter_map` | Rendering peta interaktif berbasis tile OpenStreetMap |
 | `latlong2` | Tipe koordinat `LatLng` untuk `flutter_map` |
 | `intl` | Pemformatan tanggal dan waktu lokal |
+| `equatable` | *Value equality* tanpa boilerplate untuk domain entities (`ShipPosition`, `ShipDetail`) |
 
 ---
 
@@ -150,13 +153,19 @@ flutter build apk --release --dart-define-from-file=.env.json
 
 ---
 
-## Screenshot & Video Demo
-
-> **Catatan**: Silakan tambahkan tautan video demo sebelum pengumpulan akhir.
+## Screenshot, Video Demo & Release APK
 
 | Peta Kapal | Daftar Kapal | Detail Kapal |
 |---|---|---|
 | ![Peta Kapal](docs/screenshots/map.jpg) | ![Daftar Kapal](docs/screenshots/ship_list.jpg) | ![Detail Kapal](docs/screenshots/ship_detail.jpg) |
 
-- **Video Demo**: _Placeholder link video demo_
-- **Release APK**: `build/app/outputs/flutter-apk/app-release.apk`
+- **Video Demo**: [app_demo.mp4 (Google Drive)](https://drive.google.com/file/d/11dpOtA4jYmMptTzS_8_C9uETQOzcAEO2/view?usp=drivesdk)
+- **Output Build Lokal**: `build/app/outputs/flutter-apk/app-release.apk` *(diabaikan oleh `.gitignore` agar repositori tetap ringan)*
+
+---
+
+## Dokumentasi Proses Pengembangan
+
+- **Rencana Awal & Breakdown**: [`docs/plans/ship_tracking_plan.md`](docs/plans/ship_tracking_plan.md)
+- **Laporan Audit Kualitas**: [`docs/audits/ship_tracking_audit_2026-12-09.md`](docs/audits/ship_tracking_audit_2026-12-09.md)
+- **Catatan Improvement Pasca-Plan**: [`docs/improvements/post_plan_improvements.md`](docs/improvements/post_plan_improvements.md)
