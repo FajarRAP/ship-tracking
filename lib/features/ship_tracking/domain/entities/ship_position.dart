@@ -1,5 +1,7 @@
+import 'package:equatable/equatable.dart';
+
 /// Immutable domain entity representing a ship's latest tracked position.
-class ShipPosition {
+class ShipPosition extends Equatable {
   const ShipPosition({
     required this.shipId,
     required this.vesselName,
@@ -36,22 +38,7 @@ class ShipPosition {
   bool get isMoving => speed > 0;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is ShipPosition &&
-          runtimeType == other.runtimeType &&
-          shipId == other.shipId &&
-          vesselName == other.vesselName &&
-          identifier == other.identifier &&
-          imo == other.imo &&
-          mmsi == other.mmsi &&
-          latitude == other.latitude &&
-          longitude == other.longitude &&
-          speed == other.speed &&
-          updatedAt == other.updatedAt;
-
-  @override
-  int get hashCode => Object.hash(
+  List<Object?> get props => [
     shipId,
     vesselName,
     identifier,
@@ -61,5 +48,5 @@ class ShipPosition {
     longitude,
     speed,
     updatedAt,
-  );
+  ];
 }

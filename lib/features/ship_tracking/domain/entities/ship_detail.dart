@@ -1,7 +1,9 @@
+import 'package:equatable/equatable.dart';
+
 import 'ship_position.dart';
 
 /// Immutable domain entity representing detailed vessel and navigation info.
-class ShipDetail {
+class ShipDetail extends Equatable {
   const ShipDetail({
     required this.shipId,
     required this.vesselName,
@@ -108,35 +110,7 @@ class ShipDetail {
   }
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is ShipDetail &&
-          runtimeType == other.runtimeType &&
-          shipId == other.shipId &&
-          vesselName == other.vesselName &&
-          identifier == other.identifier &&
-          imo == other.imo &&
-          mmsi == other.mmsi &&
-          shipCode == other.shipCode &&
-          captainName == other.captainName &&
-          isActive == other.isActive &&
-          photoUrl == other.photoUrl &&
-          callsign == other.callsign &&
-          vesselType == other.vesselType &&
-          flag == other.flag &&
-          status == other.status &&
-          destination == other.destination &&
-          source == other.source &&
-          latitude == other.latitude &&
-          longitude == other.longitude &&
-          speed == other.speed &&
-          course == other.course &&
-          reported == other.reported &&
-          reportedAt == other.reportedAt &&
-          fetchedAt == other.fetchedAt;
-
-  @override
-  int get hashCode => Object.hashAll([
+  List<Object?> get props => [
     shipId,
     vesselName,
     identifier,
@@ -159,5 +133,5 @@ class ShipDetail {
     reported,
     reportedAt,
     fetchedAt,
-  ]);
+  ];
 }

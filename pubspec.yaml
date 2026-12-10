@@ -38,6 +38,7 @@ dependencies:
   flutter_map: ^8.3.2
   latlong2: ^0.10.1
   intl: ^0.20.3
+  equatable: ^3.0.0
 
 dev_dependencies:
   flutter_test:
