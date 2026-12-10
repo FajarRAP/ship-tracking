@@ -77,6 +77,10 @@ lib/
 └── main.dart
 ```
 
+### Architectural Trade-off (`ShipTrackingViewModel`)
+
+Tab **Peta** dan **Daftar Kapal** sengaja berbagi satu `ShipTrackingViewModel` sebagai *single source of truth* agar hasil pencarian, *refresh*, dan navigasi *focus-on-map* dari halaman Detail tetap sinkron tanpa duplikasi *request*. Untuk skala aplikasi yang lebih besar (misalnya ribuan kapal atau penambahan fitur/tab baru), *state* navigasi tab (`activeTabIndex`) dan interaksi peta (`selectedShip`) dapat dipisah ke `ValueNotifier` / *controller* tersendiri atau menggunakan *state selector* agar cakupan *rebuild* widget lebih granular.
+
 ---
 
 ## Catatan Integrasi API
